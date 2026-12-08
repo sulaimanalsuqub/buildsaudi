@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { OdooClientError, getOnboardingDraft, read, write } from "@/lib/odoo";
 import { resolveOnboardingProfile } from "@/lib/vendor-onboarding-guard";
+import { LeadBuildError, isLeadBuildOnboardingToken, leadBuildOnboarding, readLeadBuildOnboardingToken } from "@/lib/lead-build";
 
 const ALLOWED_ENTRY_STATUSES = new Set([
   "preliminary_approved",
@@ -23,6 +24,20 @@ export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token");
   if (!token) {
     return NextResponse.json({ error: "رمز الدعوة مطلوب" }, { status: 400 });
+  }
+
+  // روابط الاستكمال الصادرة من lead-build (Odoo متوقف) — البيانات تُقرأ وتُحفظ هناك.
+  if (isLeadBuildOnboardingToken(token)) {
+    const reference = readLeadBuildOnboardingToken(token);
+    if (!reference) return NextResponse.json({ error: "رابط الدعوة غير صالح أو منتهي الصلاحية" }, { status: 401 });
+    try {
+      const data = await leadBuildOnboarding({ action: "read", reference });
+      return NextResponse.json({ ok: true, profile_id: 0, category_ids: [], brand_ids: [], ...data });
+    } catch (error) {
+      if (error instanceof LeadBuildError) return NextResponse.json({ error: error.publicMessage }, { status: error.status });
+      console.error("[lead-build onboarding]", error instanceof Error ? error.message : error);
+      return NextResponse.json({ error: "تعذر الوصول لبيانات الملف حالياً" }, { status: 503 });
+    }
   }
 
   const resolved = await resolveOnboardingProfile(token, ALLOWED_ENTRY_STATUSES);

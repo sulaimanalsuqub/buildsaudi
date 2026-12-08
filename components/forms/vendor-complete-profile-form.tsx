@@ -41,12 +41,12 @@ type Props = {
 };
 
 /** Master Data — تُقرأ من Odoo وقت التحميل، لا تُكتب أو تُنشأ من الموقع إطلاقاً */
-type MaterialCategory = { id: number; nameAr: string; nameEn: string };
+type MaterialCategory = { id: string; nameAr: string; nameEn: string };
 
 const schema = z.object({
   // النطاق التجاري
   businessType: z.string().min(1, "required"),
-  categoryIds: z.array(z.number()).min(1, "required"),
+  categoryIds: z.array(z.string()).min(1, "required"),
   otherCategorySuggestion: z.string().optional(),
   brands: z.array(z.string()).refine((values) => values.every(isEnglishBrandName), "invalidEnglishBrand").optional(),
   serviceAreas: z.array(z.string()).optional(),
@@ -220,7 +220,7 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
     };
   }, []);
 
-  const toggleCategory = (id: number) => {
+  const toggleCategory = (id: string) => {
     const current = form.getValues("categoryIds") ?? [];
     const next = current.includes(id) ? current.filter((v) => v !== id) : [...current, id];
     form.setValue("categoryIds", next, { shouldValidate: true });

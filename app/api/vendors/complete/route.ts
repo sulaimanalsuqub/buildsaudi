@@ -17,7 +17,8 @@ import {
 } from "@/lib/odoo";
 import { resolveOnboardingProfile } from "@/lib/vendor-onboarding-guard";
 import { checkRateLimit, rateLimitError, getClientIdentifier } from "@/lib/rate-limit";
-import { isEnglishBrandName, regions } from "@/lib/vendor-options";
+import { brandRelationshipTypes, isEnglishBrandName, optionLabel, paymentTerms as paymentTermOptions, priceUpdateMethods, regions } from "@/lib/vendor-options";
+import { LeadBuildError, isLeadBuildOnboardingToken, leadBuildOnboarding, readLeadBuildOnboardingToken } from "@/lib/lead-build";
 
 /** يحوّل رموز المناطق الداخلية (مثال: "riyadh") إلى أسمائها العربية المطابقة لأسماء مناطق الخدمة في أودو — يرجع null إن كان الرمز غير معروف */
 function translateServiceAreaSlugs(slugs: string[]): string[] | null {
@@ -148,12 +149,52 @@ const completeSchema = z.object({
 
 type ProfileRow = { x_studio_supplier_type: "local" | "international" };
 
+// روابط الاستكمال من lead-build: الفئات أسماء (القائمة الثابتة) لا معرّفات Odoo، والقيم تُرسل بأسمائها المعروضة.
+const leadBuildCompleteSchema = completeSchema.extend({
+  business: businessFieldsSchema.extend({ category_ids: z.array(z.string().trim().min(1)).min(1) }),
+});
+
+async function completeInLeadBuild(raw: unknown, token: string) {
+  const reference = readLeadBuildOnboardingToken(token);
+  if (!reference) return NextResponse.json({ error: "رابط الدعوة غير صالح أو منتهي الصلاحية" }, { status: 401 });
+  const parsed = leadBuildCompleteSchema.safeParse(raw);
+  if (!parsed.success) return NextResponse.json({ error: "بيانات الملف غير مكتملة أو غير صحيحة" }, { status: 400 });
+  const { onboarding_token: _token, ...profile } = parsed.data;
+  void _token;
+  const label = (options: Parameters<typeof optionLabel>[1], value?: string) => (value ? optionLabel(true, options, value) : undefined);
+  const readable = {
+    ...profile,
+    business: {
+      ...profile.business,
+      service_areas: profile.business.service_areas.map((v) => optionLabel(true, regions, v)),
+      payment_terms: profile.business.payment_terms.map((v) => optionLabel(true, paymentTermOptions, v)),
+    },
+    products: {
+      ...profile.products,
+      brand_relationship_type: label(brandRelationshipTypes, profile.products.brand_relationship_type),
+      price_update_method: label(priceUpdateMethods, profile.products.price_update_method),
+    },
+  };
+  try {
+    await leadBuildOnboarding({ action: "submit", reference, profile: readable });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    if (error instanceof LeadBuildError) return NextResponse.json({ error: error.publicMessage }, { status: error.status });
+    console.error("[vendors/complete] lead-build submit failed:", error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: "تعذر إرسال الملف حالياً. حاول مرة أخرى." }, { status: 503 });
+  }
+}
+
 export async function POST(req: NextRequest) {
   const clientId = getClientIdentifier(req);
   const { ok, resetAt } = checkRateLimit(clientId, "forms");
   if (!ok) return rateLimitError(resetAt, "إكمال ملف المورد");
 
-  const parsed = completeSchema.safeParse(await req.json().catch(() => null));
+  const raw = await req.json().catch(() => null);
+  const rawToken = typeof raw?.onboarding_token === "string" ? raw.onboarding_token : "";
+  if (isLeadBuildOnboardingToken(rawToken)) return completeInLeadBuild(raw, rawToken);
+
+  const parsed = completeSchema.safeParse(raw);
   if (!parsed.success) {
     return NextResponse.json({ error: "بيانات الملف غير مكتملة أو غير صحيحة" }, { status: 400 });
   }

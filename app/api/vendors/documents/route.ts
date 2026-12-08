@@ -7,6 +7,7 @@ import {
   type SupplierDocumentType,
 } from "@/lib/odoo";
 import { resolveOnboardingProfile } from "@/lib/vendor-onboarding-guard";
+import { LeadBuildError, isLeadBuildOnboardingToken, readLeadBuildOnboardingToken, sendOnboardingDocumentToLeadBuild } from "@/lib/lead-build";
 import { checkRateLimit, rateLimitError, getClientIdentifier } from "@/lib/rate-limit";
 
 const MAX_SIZE = 10 * 1024 * 1024; // 10MB
@@ -47,8 +48,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "حجم الملف أكبر من 10MB" }, { status: 400 });
   }
 
-  const resolved = await resolveOnboardingProfile(token, EDITABLE_STATUSES);
-  if (!resolved.ok) {
+  const leadBuildReference = isLeadBuildOnboardingToken(token) ? readLeadBuildOnboardingToken(token) : null;
+  if (isLeadBuildOnboardingToken(token) && !leadBuildReference) {
+    return NextResponse.json({ error: "رابط الدعوة غير صالح أو منتهي الصلاحية" }, { status: 401 });
+  }
+  const resolved = leadBuildReference ? null : await resolveOnboardingProfile(token, EDITABLE_STATUSES);
+  if (resolved && !resolved.ok) {
     return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
 
@@ -58,6 +63,21 @@ export async function POST(req: NextRequest) {
   if (!looksPdf || !isPdfMagic(head)) {
     return NextResponse.json({ error: "نوع الملف غير مسموح — ارفع ملف PDF فقط" }, { status: 400 });
   }
+  if (/\/(JavaScript|JS|Launch|EmbeddedFile|OpenAction)\b/i.test(buffer.toString("latin1"))) {
+    return NextResponse.json({ error: "الملف يحتوي على عناصر تنفيذية غير مسموحة" }, { status: 400 });
+  }
+
+  if (leadBuildReference) {
+    try {
+      await sendOnboardingDocumentToLeadBuild(leadBuildReference, documentType, file.name, "application/pdf", buffer);
+      return NextResponse.json({ ok: true, document_id: `${leadBuildReference}:${documentType}` });
+    } catch (error) {
+      if (error instanceof LeadBuildError) return NextResponse.json({ error: error.publicMessage }, { status: error.status });
+      console.error("[vendors/documents] lead-build upload failed:", error instanceof Error ? error.message : error);
+      return NextResponse.json({ error: "تعذر رفع المستند حالياً" }, { status: 503 });
+    }
+  }
+  if (!resolved?.ok) return NextResponse.json({ error: "رابط الدعوة غير صالح" }, { status: 401 });
 
   try {
     const checksum = createHash("sha256").update(buffer).digest("hex");

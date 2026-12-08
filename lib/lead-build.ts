@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 /**
  * Sends supplier registrations to lead-build (#vendor-applications), where the team approves or rejects them.
@@ -63,4 +63,65 @@ export async function sendVendorFileToLeadBuild(reference: string, fileName: str
     "X-Build-File-Name": encodedName,
     ...signedHeaders(`file.${reference}.${encodedName}`, bytes),
   });
+}
+
+/* ── Stage 2: "complete your profile" links issued by lead-build ── */
+
+const ONBOARDING_PREFIX = "lb.";
+export const isLeadBuildOnboardingToken = (token: string) => token.startsWith(ONBOARDING_PREFIX);
+
+/** Verifies `lb.<body>.<hmac("onboarding."+body)>` and returns the application reference, or null. */
+export function readLeadBuildOnboardingToken(token: string): string | null {
+  if (!isLeadBuildOnboardingToken(token) || !secret()) return null;
+  const [body, signature, extra] = token.slice(ONBOARDING_PREFIX.length).split(".");
+  if (!body || !signature || extra !== undefined) return null;
+  const expected = createHmac("sha256", secret()).update(`onboarding.${body}`).digest("hex");
+  if (signature.length !== expected.length || !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(body, "base64url").toString()) as { r?: unknown; e?: unknown };
+    if (typeof data.r !== "string" || !/^[a-f0-9]{16,64}$/.test(data.r) || typeof data.e !== "number" || data.e < Date.now()) return null;
+    return data.r;
+  } catch {
+    return null;
+  }
+}
+
+export class LeadBuildError extends Error {
+  constructor(public status: number, public publicMessage: string) {
+    super(publicMessage);
+  }
+}
+
+/** Calls lead-build's onboarding endpoint; returns its JSON or throws LeadBuildError with lead-build's message. */
+export async function leadBuildOnboarding<T = Record<string, unknown>>(payload: Record<string, unknown>): Promise<T> {
+  const body = Buffer.from(JSON.stringify(payload));
+  const res = await fetch(`${BASE_URL}/webhooks/vendor-application/onboarding`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...signedHeaders("onboarding", body) },
+    body: new Uint8Array(body),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (!res.ok) throw new LeadBuildError(res.status >= 500 ? 503 : res.status, data.error || "تعذر الوصول لبيانات الملف حالياً");
+  return data;
+}
+
+export async function sendOnboardingDocumentToLeadBuild(reference: string, documentType: string, fileName: string, contentType: string, bytes: Buffer) {
+  const encodedName = encodeURIComponent(fileName);
+  const res = await fetch(`${BASE_URL}/webhooks/vendor-application/document`, {
+    method: "POST",
+    headers: {
+      "Content-Type": contentType || "application/octet-stream",
+      "X-Build-Reference": reference,
+      "X-Build-Document-Type": documentType,
+      "X-Build-File-Name": encodedName,
+      ...signedHeaders(`document.${reference}.${documentType}.${encodedName}`, bytes),
+    },
+    body: new Uint8Array(bytes),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new LeadBuildError(res.status >= 500 ? 503 : res.status, data.error || "تعذر رفع المستند");
+  }
 }
