@@ -262,9 +262,7 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
       <section className="ds-section ds-blueprint home-steps" data-surface="white" id="how-it-works" aria-labelledby="order-title">
         <div className="ds-container">
           <div className="home-head home-head--center">
-            <span className="ds-eyebrow">{t.how}</span>
             <h2 id="order-title" className="ds-h2">{t.stepsTitle}</h2>
-            <p className="ds-body-lg ds-muted">{t.stepsBody}</p>
           </div>
           <ol className="home-steps__list">
             {t.steps.map((s, i) => (
