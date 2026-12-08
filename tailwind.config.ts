@@ -13,10 +13,56 @@ const config: Config = {
           primary: "rgb(var(--brand-dark-rgb) / <alpha-value>)",
           accent: "rgb(var(--brand-accent-rgb) / <alpha-value>)",
           light: "rgb(var(--brand-light-rgb) / <alpha-value>)"
+        },
+        // Design system v2 (see app/globals.css --ds-* and /styleguide)
+        ds: {
+          "green-900": "var(--ds-green-900)",
+          "green-800": "var(--ds-green-800)",
+          "green-600": "var(--ds-green-600)",
+          "green-300": "var(--ds-green-300)",
+          cream: "var(--ds-cream)",
+          white: "var(--ds-white)",
+          "warm-200": "var(--ds-warm-200)",
+          "warm-500": "var(--ds-warm-500)",
+          "warm-700": "var(--ds-warm-700)",
+          ink: "var(--ds-ink)",
+          muted: "var(--ds-ink-muted)",
+          "on-dark": "var(--ds-on-dark)",
+          "on-dark-muted": "var(--ds-on-dark-muted)",
+          accent: "var(--ds-accent)",
+          "accent-ink": "var(--ds-accent-ink)"
         }
       },
+      fontFamily: {
+        display: ["var(--ds-font-display)"],
+        body: ["var(--ds-font-body)"],
+        mono: ["var(--ds-font-mono)"]
+      },
+      fontSize: {
+        // Letter-spacing is applied to Latin only in CSS (.ds-*): tracking breaks Arabic joining.
+        "ds-display": ["var(--ds-text-display)", { lineHeight: "1.15", fontWeight: "700" }],
+        "ds-h1": ["var(--ds-text-h1)", { lineHeight: "1.2", fontWeight: "700" }],
+        "ds-h2": ["var(--ds-text-h2)", { lineHeight: "1.25", fontWeight: "700" }],
+        "ds-h3": ["var(--ds-text-h3)", { lineHeight: "1.35", fontWeight: "600" }],
+        "ds-body-lg": ["var(--ds-text-body-lg)", { lineHeight: "1.7" }],
+        "ds-body": ["var(--ds-text-body)", { lineHeight: "1.75" }],
+        "ds-label": ["var(--ds-text-label)", { lineHeight: "1.4", fontWeight: "600" }]
+      },
+      spacing: {
+        "ds-section": "var(--ds-section-pad)",
+        "ds-gutter": "var(--ds-gutter)"
+      },
+      maxWidth: {
+        "ds-measure": "var(--ds-measure)",
+        "ds-container": "var(--ds-container)"
+      },
       borderRadius: {
-        premium: "1rem"
+        premium: "1rem",
+        "ds-control": "var(--ds-radius-control)",
+        "ds-card": "var(--ds-radius-card)"
+      },
+      boxShadow: {
+        "ds-lift": "var(--ds-shadow-lift)"
       },
       keyframes: {
         "send-fly": {
