@@ -378,7 +378,7 @@ body {
 /* Build's shared design tokens. Brand values originate in the incumbent theme. */
 :root {
   --brand-dark-rgb: 0 57 50;
-  --brand-accent-rgb: 0 213 150;
+  --brand-accent-rgb: 124 199 177; /* was mint 0 213 150; now --ds-green-300 */
   --brand-light-rgb: 244 243 235;
   --color-ink: rgb(var(--brand-dark-rgb));
   --color-accent: rgb(var(--brand-accent-rgb));
@@ -1108,3 +1108,28 @@ html[lang="ar"] .project-home .hero-copy h1 { max-width: 16ch; letter-spacing: 0
 @media (max-width: 640px) { .materials-catalog-heading { flex-wrap: wrap; gap: .35rem; } }
 
 .quote-email { display: flex; width: fit-content; margin-block-start: .5rem; }
+
+/* ═══ Design system v2: legacy bridges (site-wide) ═══
+   Mint retired: the shared .build-button takes the dark-green primary style,
+   so forms and inner pages match the new homepage. */
+:root {
+  --ds-font-display: var(--font-display, system-ui), sans-serif;
+  --ds-font-body: var(--font-body, system-ui), sans-serif;
+  --ds-font-mono: var(--font-mono, ui-monospace), monospace;
+}
+.build-button,
+.build-header .header-cta {
+  min-height: 48px;
+  background: var(--ds-green-800);
+  color: var(--ds-cream);
+  border-radius: var(--ds-radius-control);
+  font-family: var(--ds-font-display);
+  font-weight: 700;
+}
+.build-button:hover,
+.build-header .header-cta:hover { background: var(--ds-green-900); transform: translateY(-1px); }
+.build-button-outline { background: transparent; color: var(--ds-green-800); border: 1.5px solid var(--ds-green-800); }
+.build-button-outline:hover { background: rgb(0 57 50 / 0.06); }
+.build-header .header-cta { min-height: 44px; }
+.build-header { background: var(--ds-white); }
+.build-header .language-switch { border-radius: 10px; }

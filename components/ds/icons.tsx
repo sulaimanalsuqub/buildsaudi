@@ -164,6 +164,48 @@ export function IconCheck(p: IconProps) {
   );
 }
 
+/** Chat bubble, used for WhatsApp actions (brand mark is not redrawn). */
+export function IconChat(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M4.5 19.5l1.1-3.6A7.5 7.5 0 1 1 8.3 18.6Z" />
+      <path d="M9 10.5h6" />
+      <path d="M9 13.5h3.5" />
+    </Icon>
+  );
+}
+
+export function IconDocument(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8Z" />
+      <path d="M14 3.5V8h4.5" />
+      <path d="M9 12.5h6" />
+      <path d="M9 16h4" />
+    </Icon>
+  );
+}
+
+export function IconShield(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M12 3.5l7 2.5v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6Z" />
+      <path d="M9 12l2.2 2.2L15.5 10" />
+    </Icon>
+  );
+}
+
+export function IconTruck(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M2.5 6.5h11v10h-11Z" />
+      <path d="M13.5 9.5h4l3 3.5v3.5h-7" />
+      <circle cx="6.5" cy="17.5" r="1.75" />
+      <circle cx="17" cy="17.5" r="1.75" />
+    </Icon>
+  );
+}
+
 export const categoryIcons = {
   sanitary: IconSanitary,
   electrical: IconElectrical,

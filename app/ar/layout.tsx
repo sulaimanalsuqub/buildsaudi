@@ -4,7 +4,7 @@ import { Toaster } from "sonner";
 
 import { siteConfig } from "@/lib/site";
 import { commonMetadata, localeAlternates } from "@/lib/metadata";
-import { siteFont } from "@/lib/fonts";
+import { fontVariables, siteFont } from "@/lib/fonts";
 import { OrganizationSchema, WebsiteSchema } from "@/components/seo/schema-org";
 import { GoogleTag } from "@/components/analytics/google-tag";
 import { GtmNoscript, GtmScript } from "@/components/analytics/gtm";
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 
 export default function ArabicRootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" className={fontVariables} suppressHydrationWarning>
       <head>
         <GoogleTag />
         <OrganizationSchema />
