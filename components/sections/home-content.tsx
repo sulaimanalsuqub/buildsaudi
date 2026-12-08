@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { Faq, type FaqItem } from "@/components/ds/faq";
 import {
   categoryIcons,
   IconArrow,
@@ -59,20 +58,6 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
     { item: ar ? "خلاط مغسلة كروم" : "Chrome basin mixer", size: "", sizeUnit: "", qty: "12", unit: ar ? "قطعة" : "pcs" },
   ];
 
-  const faqItems: FaqItem[] = t.faqs.map((f) => ({
-    q: f.q,
-    a: (
-      <>
-        {f.a}
-        {f.path ? (
-          <>
-            {" "}
-            <Link prefetch={false} className="ds-link" href={base + f.path}>{f.label}</Link>
-          </>
-        ) : null}
-      </>
-    ),
-  }));
 
   return (
     <main id="main-content" className={`ds home ${fontVariables}`} dir={ar ? "rtl" : "ltr"}>
@@ -298,23 +283,6 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
         </div>
       </section>
 
-      {/* ── 6 · FAQ (white) ── */}
-      <section className="ds-section home-faq" data-surface="white" id="faq" aria-labelledby="faq-title">
-        <div className="ds-container home-faq__grid">
-          <div className="home-faq__intro">
-            <h2 id="faq-title" className="ds-h2">{t.faqTitle}</h2>
-            <p className="ds-body-lg ds-muted">{t.faqBody}</p>
-            <div className="home-faq__support">
-              <p className="ds-body">{t.faqSupport}</p>
-              <a className="ds-btn ds-btn--secondary" href={quoteWhatsAppUrl(isRtl)} target="_blank" rel="noopener noreferrer">
-                <span>{t.whatsapp}</span><IconChat size={20} />
-              </a>
-            </div>
-          </div>
-          <Faq items={faqItems} />
-        </div>
-      </section>
-
       {/* ── 7 · Closing CTA (cream section, dark panel) ── */}
       <section className="ds-section home-close" data-surface="cream" aria-labelledby="close-title">
         <div className="ds-container">
@@ -322,7 +290,7 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
             <h2 id="close-title" className="ds-h1">{t.ctaTitle}</h2>
             <p className="ds-body-lg ds-muted">{t.ctaBody}</p>
             <div className="ds-actions">
-              <a className="ds-btn ds-btn--primary" href={`https://wa.me/966553771777?text=${encodeURIComponent(t.ctaMessage)}`} target="_blank" rel="noopener noreferrer">
+              <a className="ds-btn ds-btn--primary" href={`https://wa.me/966510190979?text=${encodeURIComponent(t.ctaMessage)}`} target="_blank" rel="noopener noreferrer">
                 <span>{t.ctaAction}</span><IconChat size={20} />
               </a>
               <a className="ds-btn ds-btn--secondary" href={quoteHref} {...ext}><span>{t.quote}</span></a>

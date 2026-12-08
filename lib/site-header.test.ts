@@ -5,5 +5,5 @@ import test from "node:test";
 test("header WhatsApp link opens the approved support number", () => {
   const header = readFileSync("components/layout/site-header.tsx", "utf8");
 
-  assert.match(header, /https:\/\/wa\.me\/966553771777\?text=/);
+  assert.match(header, /https:\/\/wa\.me\/966510190979\?text=/);
 });

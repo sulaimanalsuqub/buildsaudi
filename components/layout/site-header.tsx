@@ -46,7 +46,7 @@ export function SiteHeader({ isRtl = false }: { isRtl?: boolean }) {
     <div className="marketing-container header-inner">
       <Link prefetch={false} href={home} aria-label={t.home} className="header-logo"><Image src={isRtl ? "/brand/logo-ar.png" : "/brand/logo-en.png"} alt={t.name} width={isRtl ? 2883 : 2846} height={isRtl ? 1231 : 1287} priority sizes="100px" /></Link>
       <nav aria-label={t.menu} className="header-nav"><MegaMenu isRtl={isRtl} /></nav>
-      <div className="header-actions">{pathname.endsWith("/get-quote") && <a className="header-desktop" href={`https://wa.me/966553771777?text=${encodeURIComponent(t.waMessage)}`} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}><MessageCircle size={19} /></a>}<Link prefetch={false} className="language-switch" href={query ? `${altPath}?${query}` : altPath} lang={isRtl ? 'en' : 'ar'} aria-label={t.languageLabel}>{isRtl ? 'EN' : 'AR'}</Link><Link prefetch={false} href={`${base}/track-request`} className="build-button header-cta">{t.track}</Link></div>
+      <div className="header-actions">{pathname.endsWith("/get-quote") && <a className="header-desktop" href={`https://wa.me/966510190979?text=${encodeURIComponent(t.waMessage)}`} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}><MessageCircle size={19} /></a>}<Link prefetch={false} className="language-switch" href={query ? `${altPath}?${query}` : altPath} lang={isRtl ? 'en' : 'ar'} aria-label={t.languageLabel}>{isRtl ? 'EN' : 'AR'}</Link><Link prefetch={false} href={`${base}/track-request`} className="build-button header-cta">{t.track}</Link></div>
     </div>
   </header>;
 }

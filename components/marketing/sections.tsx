@@ -52,7 +52,7 @@ export function CtaBand({ t }: { t: MarketingCopy }) {
           <p>{t.ctaBody}</p>
         </div>
         <div className="cta-contact-actions">
-          <a className="build-button" href={`https://wa.me/966553771777?text=${encodeURIComponent(t.ctaMessage)}`} target="_blank" rel="noopener noreferrer">
+          <a className="build-button" href={`https://wa.me/966510190979?text=${encodeURIComponent(t.ctaMessage)}`} target="_blank" rel="noopener noreferrer">
             <MessageCircle size={19} aria-hidden="true" />{t.ctaAction}
           </a>
         </div>

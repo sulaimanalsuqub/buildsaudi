@@ -10,5 +10,5 @@ export function quoteWhatsAppUrl(isRtl: boolean, category?: string) {
     : copy.waMessage;
 
   const details = isRtl ? "الصنف والمواصفة:\nالكمية والوحدة:\nموقع التسليم:" : "Item and specification:\nQuantity and unit:\nDelivery location:";
-  return `https://wa.me/966553771777?text=${encodeURIComponent(`${message}\n\n${details}`)}`;
+  return `https://wa.me/966510190979?text=${encodeURIComponent(`${message}\n\n${details}`)}`;
 }
