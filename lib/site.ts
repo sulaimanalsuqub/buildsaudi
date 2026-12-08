@@ -5,7 +5,7 @@ const appUrl = (
 ).replace(/\/$/, "");
 
 export const siteConfig = {
-  seoTitleAr: "بيلد | مورد مواد البناء للمشاريع",
+  seoTitleAr: "توريد مواد التأسيس والتشطيب للمشاريع في السعودية | بيلد",
   seoTitle: "Build | Building Materials Supplier for Projects",
   name: "Build",
   nameAr: "بيلد",
@@ -13,7 +13,7 @@ export const siteConfig = {
   description:
     "Build supplies building materials and finishes to contractors and developers across Saudi Arabia. Send your material list for a quote and site delivery.",
   descriptionAr:
-    "من جدول الكميات إلى موقع المشروع، بيلد يوفّر مواد البناء والتشطيبات للمقاولين والمطورين في السعودية. أرسل احتياجك للحصول على عرض سعر وتنسيق التوريد.",
+    "اطلب عرض سعر لتوريد مواد السباكة والكهرباء والتكييف والتشطيب لمشروعك في السعودية. أرسل جدول الكميات أو حدّد الأصناف والمواصفات وموقع التسليم.",
   url: appUrl,
   salesEmail: "sales@build.sa",
   keywords: [

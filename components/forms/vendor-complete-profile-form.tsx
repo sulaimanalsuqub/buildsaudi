@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Upload } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -166,30 +165,30 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
     defaultValues: { ...emptyValues, ...(initialDraft ?? {}) },
     mode: "onBlur",
   });
-  const values = form.watch();
+  const values = useWatch({ control: form.control, compute: fields => fields });
   const progress = ((step + 1) / t.stepLabels.length) * 100;
 
   // حفظ مسودة تلقائي (مُخفَّض التردد — كل تغيير بعد فاصل ثانيتين) عبر Odoo، لا localStorage
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    const sub = form.watch((v) => {
+    const unsubscribe = form.subscribe({ formState: { values: true }, callback: ({ values: draft }) => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(async () => {
         setSaveStatus("saving");
         try {
-          await fetch("/api/vendors/draft", {
+          const response = await fetch("/api/vendors/draft", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ onboarding_token: onboardingToken, draft: v }),
+            body: JSON.stringify({ onboarding_token: onboardingToken, draft }),
           });
-          setSaveStatus("saved");
+          setSaveStatus(response.ok ? "saved" : "idle");
         } catch {
           setSaveStatus("idle");
         }
       }, 2000);
-    });
+    } });
     return () => {
-      sub.unsubscribe();
+      unsubscribe();
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
   }, [form, onboardingToken]);
@@ -374,15 +373,15 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
         </div>
         <VendorStepTabs labels={t.stepLabels} currentStep={step} />
         <div className="h-1.5 rounded-full bg-brand-dark/10">
-          <motion.div animate={{ width: `${progress}%` }} className="h-full rounded-full bg-brand-primary" />
+          <div style={{ width: `${progress}%` }} className="h-full rounded-full bg-brand-primary" />
         </div>
       </div>
 
-      <motion.div key={step} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 space-y-6">
+      <div key={step} className="mt-6 space-y-6">
         {step === 0 && (
           <>
             <VendorField label={textByLang(isRtl, "Business Type", "نوع النشاط")}>
-              <select
+              <select aria-label={textByLang(isRtl, "Business Type", "نوع النشاط")}
                 value={values.businessType}
                 onChange={(e) => form.setValue("businessType", e.target.value, { shouldValidate: true })}
                 className="h-12 w-full rounded-xl border border-brand-dark/15 bg-white px-4 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
@@ -453,7 +452,7 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
             )}
 
             <VendorField label={textByLang(isRtl, "Delivery Cities (optional)", "مدن التسليم (اختياري)")}>
-              <Input {...form.register("deliveryCities")} className="h-12" />
+              <Input aria-label={textByLang(isRtl, "Delivery Cities (optional)", "مدن التسليم (اختياري)")} {...form.register("deliveryCities")} className="h-12" />
             </VendorField>
 
             <VendorField label={textByLang(isRtl, "Payment Terms", "شروط الدفع")}>
@@ -473,20 +472,20 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
         {step === 1 && isLocal && (
           <>
             <VendorField label={textByLang(isRtl, "Legal Name", "الاسم النظامي")}>
-              <Input {...form.register("legalName")} className="h-12" placeholder={establishmentName} />
+              <Input aria-label={textByLang(isRtl, "Legal Name", "الاسم النظامي")} {...form.register("legalName")} className="h-12" placeholder={establishmentName} />
             </VendorField>
             <VendorField label={textByLang(isRtl, "Trade Name (optional)", "الاسم التجاري (اختياري)")}>
-              <Input {...form.register("tradeName")} className="h-12" />
+              <Input aria-label={textByLang(isRtl, "Trade Name (optional)", "الاسم التجاري (اختياري)")} {...form.register("tradeName")} className="h-12" />
             </VendorField>
             <VendorField label={textByLang(isRtl, "Entity Type", "الكيان القانوني")}>
-              <Input {...form.register("entityType")} className="h-12" placeholder={textByLang(isRtl, "e.g. LLC, Establishment", "مثال: مؤسسة فردية، شركة ذات مسؤولية محدودة")} />
+              <Input aria-label={textByLang(isRtl, "Entity Type", "الكيان القانوني")} {...form.register("entityType")} className="h-12" placeholder={textByLang(isRtl, "e.g. LLC, Establishment", "مثال: مؤسسة فردية، شركة ذات مسؤولية محدودة")} />
             </VendorField>
             <VendorField label={textByLang(isRtl, "Commercial Registration No.", "رقم السجل التجاري")}>
-              <Input {...form.register("crNumber")} className="h-12" dir="ltr" inputMode="numeric" />
+              <Input aria-label={textByLang(isRtl, "Commercial Registration No.", "رقم السجل التجاري")} {...form.register("crNumber")} className="h-12" dir="ltr" inputMode="numeric" />
             </VendorField>
             <div className="grid gap-4 md:grid-cols-2">
               <VendorField label={textByLang(isRtl, "City", "المدينة")}>
-                <select
+                <select aria-label={textByLang(isRtl, "City", "المدينة")}
                   value={values.city}
                   onChange={(e) => form.setValue("city", e.target.value, { shouldValidate: true })}
                   className="h-12 w-full rounded-xl border border-brand-dark/15 bg-white px-4 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
@@ -500,7 +499,7 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
                 </select>
               </VendorField>
               <VendorField label={textByLang(isRtl, "Region", "المنطقة")}>
-                <select
+                <select aria-label={textByLang(isRtl, "Region", "المنطقة")}
                   value={values.region}
                   onChange={(e) => form.setValue("region", e.target.value, { shouldValidate: true })}
                   className="h-12 w-full rounded-xl border border-brand-dark/15 bg-white px-4 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
@@ -520,18 +519,18 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
         {step === 1 && !isLocal && (
           <>
             <VendorField label={textByLang(isRtl, "Legal Company Name", "الاسم النظامي للشركة")}>
-              <Input {...form.register("legalCompanyName")} className="h-12" placeholder={establishmentName} />
+              <Input aria-label={textByLang(isRtl, "Legal Company Name", "الاسم النظامي للشركة")} {...form.register("legalCompanyName")} className="h-12" placeholder={establishmentName} />
             </VendorField>
             <div className="grid gap-4 md:grid-cols-2">
               <VendorField label={textByLang(isRtl, "Country of Registration", "دولة التسجيل")}>
-                <Input {...form.register("countryOfRegistration")} className="h-12" />
+                <Input aria-label={textByLang(isRtl, "Country of Registration", "دولة التسجيل")} {...form.register("countryOfRegistration")} className="h-12" />
               </VendorField>
               <VendorField label={textByLang(isRtl, "Registration Number", "رقم التسجيل")}>
-                <Input {...form.register("registrationNumber")} className="h-12" dir="ltr" />
+                <Input aria-label={textByLang(isRtl, "Registration Number", "رقم التسجيل")} {...form.register("registrationNumber")} className="h-12" dir="ltr" />
               </VendorField>
             </div>
             <VendorField label={textByLang(isRtl, "Incoterms (optional)", "شروط التسليم Incoterms (اختياري)")}>
-              <Input {...form.register("incoterms")} className="h-12" dir="ltr" placeholder="FOB, CIF, DDP…" />
+              <Input aria-label={textByLang(isRtl, "Incoterms (optional)", "شروط التسليم Incoterms (اختياري)")} {...form.register("incoterms")} className="h-12" dir="ltr" placeholder="FOB, CIF, DDP…" />
             </VendorField>
           </>
         )}
@@ -539,26 +538,26 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
         {step === 2 && (
           <>
             <VendorField label={textByLang(isRtl, "Bank Name", "اسم البنك")}>
-              <Input {...form.register("bankName")} className="h-12" />
+              <Input aria-label={textByLang(isRtl, "Bank Name", "اسم البنك")} {...form.register("bankName")} className="h-12" />
               <VendorErrorText text={form.formState.errors.bankName?.message} isRtl={isRtl} />
             </VendorField>
             <VendorField label={textByLang(isRtl, "Account Holder Name", "اسم صاحب الحساب")}>
-              <Input {...form.register("beneficiaryName")} className="h-12" placeholder={establishmentName} />
+              <Input aria-label={textByLang(isRtl, "Account Holder Name", "اسم صاحب الحساب")} {...form.register("beneficiaryName")} className="h-12" placeholder={establishmentName} />
               <VendorErrorText text={form.formState.errors.beneficiaryName?.message} isRtl={isRtl} />
             </VendorField>
             <VendorField label={textByLang(isRtl, "IBAN / Account Number", "الآيبان / رقم الحساب")}>
-              <Input {...form.register("iban")} className="h-12 uppercase" dir="ltr" placeholder="SA… / account no." />
+              <Input aria-label={textByLang(isRtl, "IBAN / Account Number", "الآيبان / رقم الحساب")} {...form.register("iban")} className="h-12 uppercase" dir="ltr" placeholder="SA… / account no." />
               <VendorErrorText text={form.formState.errors.iban?.message} isRtl={isRtl} />
             </VendorField>
             {!isLocal && (
               <VendorField label={textByLang(isRtl, "SWIFT / BIC (optional)", "SWIFT / BIC (اختياري)")}>
-                <Input {...form.register("swiftBic")} className="h-12 uppercase" dir="ltr" />
+                <Input aria-label={textByLang(isRtl, "SWIFT / BIC (optional)", "SWIFT / BIC (اختياري)")} {...form.register("swiftBic")} className="h-12 uppercase" dir="ltr" />
               </VendorField>
             )}
 
             <div className="border-t border-brand-dark/10 pt-6">
               <VendorField label={textByLang(isRtl, "Brand Relationship (optional)", "علاقتكم بالعلامة التجارية (اختياري)")}>
-                <select
+                <select aria-label={textByLang(isRtl, "Brand Relationship (optional)", "علاقتكم بالعلامة التجارية (اختياري)")}
                   value={values.brandRelationshipType}
                   onChange={(e) => form.setValue("brandRelationshipType", e.target.value)}
                   className="h-12 w-full rounded-xl border border-brand-dark/15 bg-white px-4 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
@@ -572,7 +571,7 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
                 </select>
               </VendorField>
               <VendorField label={textByLang(isRtl, "Price List Update Method (optional)", "طريقة تحديث قائمة الأسعار (اختياري)")} className="mt-4">
-                <select
+                <select aria-label={textByLang(isRtl, "Price List Update Method (optional)", "طريقة تحديث قائمة الأسعار (اختياري)")}
                   value={values.priceUpdateMethod}
                   onChange={(e) => form.setValue("priceUpdateMethod", e.target.value)}
                   className="h-12 w-full rounded-xl border border-brand-dark/15 bg-white px-4 text-sm outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
@@ -605,10 +604,10 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
           <>
             <div className="grid gap-4 md:grid-cols-2">
               <VendorField label={textByLang(isRtl, "Sales Contact Name (optional)", "اسم مسؤول المبيعات (اختياري)")}>
-                <Input {...form.register("salesContactName")} className="h-12" />
+                <Input aria-label={textByLang(isRtl, "Sales Contact Name (optional)", "اسم مسؤول المبيعات (اختياري)")} {...form.register("salesContactName")} className="h-12" />
               </VendorField>
               <VendorField label={textByLang(isRtl, "Sales Contact Email (optional)", "بريد مسؤول المبيعات (اختياري)")}>
-                <Input {...form.register("salesContactEmail")} className="h-12" dir="ltr" />
+                <Input aria-label={textByLang(isRtl, "Sales Contact Email (optional)", "بريد مسؤول المبيعات (اختياري)")} {...form.register("salesContactEmail")} className="h-12" dir="ltr" />
               </VendorField>
             </div>
             <dl className="grid gap-3 md:grid-cols-2">
@@ -628,7 +627,7 @@ export function VendorCompleteProfileForm({ isRtl = false, onboardingToken, esta
             </dl>
           </>
         )}
-      </motion.div>
+      </div>
 
       <div className="mt-8 flex justify-between border-t border-brand-dark/10 pt-6">
         <Button type="button" variant="outline" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>

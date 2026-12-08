@@ -9,5 +9,5 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  return <GlobalErrorContent error={error} reset={reset} />;
+  return <GlobalErrorContent isRtl={false} error={error} reset={reset} />;
 }

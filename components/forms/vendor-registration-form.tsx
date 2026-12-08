@@ -3,10 +3,10 @@ import { interfaceCopy } from "@/lib/dictionaries/interface";
 
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Script from "next/script";
-import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -170,7 +170,7 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
   }, []);
 
   const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues, mode: "onBlur" });
-  const values = form.watch();
+  const values = useWatch({ control: form.control, compute: fields => fields });
   const isSaudi = isSaudiSupplierCountry(values.country);
   useEffect(() => {
     if (isSaudi) return;
@@ -303,16 +303,13 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
     <form onSubmit={onSubmit} className="w-full" dir={isRtl ? "rtl" : "ltr"}>
       <div className="mb-8 space-y-3">
         <h1 className="text-[28px] font-bold leading-tight text-brand-dark md:text-[32px]">{t.formTitle}</h1>
-        <p className="text-[15px] leading-6 text-brand-dark/70">{t.formBody}</p>
-        <p className="inline-flex items-center gap-1.5 pt-1 text-xs font-medium text-brand-dark/70">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          {t.secureNote}
-        </p>
+        <h2 className="text-lg font-semibold">{isRtl ? "بيانات المنشأة" : "Business details"}</h2>
+        <p className="text-secondary">{isRtl ? "ابدأ باسم المنشأة، ثم أدخل بيانات المسؤول ورقم التواصل وفئات المواد التي تورّدها." : "Start with your business name, then add your contact person, phone number and material categories."}</p>
       </div>
 
       <div className="space-y-5">
         <VendorField label={t.labels.country}>
-          <select
+          <select aria-label={t.labels.country}
             value={values.country}
             onChange={(e) => form.setValue("country", e.target.value, { shouldValidate: true })}
             className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
@@ -325,12 +322,11 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
           </select>
         </VendorField>
 
-        <VendorField label={t.labels.establishmentName} helper={t.helpers.establishmentName}>
-          <Input
+        <VendorField label={t.labels.establishmentName} helper={isRtl ? undefined : t.helpers.establishmentName}>
+          <Input aria-label={t.labels.establishmentName}
             {...form.register("establishmentName")}
             autoComplete="organization"
             className="h-14 rounded-2xl text-base"
-            autoFocus
             placeholder={interfaceCopy(isRtl, "vendor_registration_form_045")}
           />
           <VendorErrorText text={form.formState.errors.establishmentName?.message} isRtl={isRtl} />
@@ -341,26 +337,23 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
           )}
         </VendorField>
 
-        <AnimatePresence>
           {showContactName && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <VendorField label={t.labels.contactName}>
-                <Input {...form.register("contactName")} className="h-14 rounded-2xl text-base" />
+                <Input aria-label={t.labels.contactName} {...form.register("contactName")} className="h-14 rounded-2xl text-base" />
                 <VendorErrorText text={form.formState.errors.contactName?.message} isRtl={isRtl} />
               </VendorField>
               <VendorField label={t.labels.jobTitle}>
-                <Input {...form.register("jobTitle")} list="job-title-options" className="h-14 rounded-2xl text-base" />
+                <Input aria-label={t.labels.jobTitle} {...form.register("jobTitle")} list="job-title-options" className="h-14 rounded-2xl text-base" />
                 <datalist id="job-title-options">
                   {jobTitles.map((option) => <option key={option.value} value={isRtl ? option.ar : option.en} />)}
                 </datalist>
               </VendorField>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
 
-        <AnimatePresence>
           {showPhone && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            <div>
               <VendorField label={t.labels.contactNumber}>
                 <VendorPhoneInput
                   value={values.contactNumber}
@@ -370,15 +363,13 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
                 />
                 <VendorErrorText text={form.formState.errors.contactNumber?.message} isRtl={isRtl} />
               </VendorField>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
 
-        <AnimatePresence>
           {showDetails && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+            <div className="space-y-5">
               <VendorField label={t.labels.businessType}>
-                <select
+                <select aria-label={t.labels.businessType}
                   value={values.businessType}
                   onChange={(e) => form.setValue("businessType", e.target.value, { shouldValidate: true })}
                   className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
@@ -403,17 +394,19 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
                     <p className="text-sm text-red-600">{interfaceCopy(isRtl, "vendor_registration_form_050")}</p>
                   ) : !commercialOptions ? (
                     <p className="text-sm text-brand-dark/70">{interfaceCopy(isRtl, "vendor_registration_form_051")}</p>
+                  ) : !commercialOptions.currencies.length && !commercialOptions.paymentTerms.length && !commercialOptions.paymentMethods.length && !commercialOptions.incoterms.length ? (
+                    <p className="text-sm text-secondary">{isRtl ? "الخيارات التجارية غير متاحة حاليًا. يمكنك متابعة التسجيل وتوضيح الشروط للفريق أثناء المراجعة." : "Commercial options are currently unavailable. Continue your application and discuss these terms with the team during review."}</p>
                   ) : (
                     <>
                       <div className="grid gap-5 sm:grid-cols-2">
                         <VendorField label={t.labels.supplierCurrency}>
-                          <select {...form.register("supplierCurrencyId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
+                          <select aria-label={t.labels.supplierCurrency} {...form.register("supplierCurrencyId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
                             <option value="">{interfaceCopy(isRtl, "vendor_registration_form_052")}</option>
                             {commercialOptions.currencies.map((currency) => <option key={currency.id} value={currency.id}>{currency.name} ({currency.symbol})</option>)}
                           </select>
                         </VendorField>
                         <VendorField label={t.labels.paymentTerms}>
-                          <select {...form.register("supplierPaymentTermId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
+                          <select aria-label={t.labels.paymentTerms} {...form.register("supplierPaymentTermId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
                             <option value="">{interfaceCopy(isRtl, "vendor_registration_form_053")}</option>
                             {commercialOptions.paymentTerms.map((term) => <option key={term.id} value={term.id}>{term.name}</option>)}
                           </select>
@@ -421,20 +414,20 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
                       </div>
                       <div className="grid gap-5 sm:grid-cols-2">
                         <VendorField label={t.labels.paymentMethod}>
-                          <select {...form.register("supplierPaymentMethodLineId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
+                          <select aria-label={t.labels.paymentMethod} {...form.register("supplierPaymentMethodLineId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
                             <option value="">{interfaceCopy(isRtl, "vendor_registration_form_054")}</option>
                             {commercialOptions.paymentMethods.map((method) => <option key={method.id} value={method.id}>{method.name}</option>)}
                           </select>
                         </VendorField>
                         <VendorField label={t.labels.incoterm}>
-                          <select {...form.register("purchaseIncotermId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
+                          <select aria-label={t.labels.incoterm} {...form.register("purchaseIncotermId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
                             <option value="">{interfaceCopy(isRtl, "vendor_registration_form_055")}</option>
                             {commercialOptions.incoterms.map((incoterm) => <option key={incoterm.id} value={incoterm.id}>{incoterm.code} — {incoterm.name}</option>)}
                           </select>
                         </VendorField>
                       </div>
                       <VendorField label={t.labels.incotermLocation}>
-                        <Input {...form.register("purchaseIncotermLocation")} className="h-14 rounded-2xl text-base" placeholder={interfaceCopy(isRtl, "vendor_registration_form_056")} />
+                        <Input aria-label={t.labels.incotermLocation} {...form.register("purchaseIncotermLocation")} className="h-14 rounded-2xl text-base" placeholder={interfaceCopy(isRtl, "vendor_registration_form_056")} />
                       </VendorField>
                     </>
                   )}
@@ -493,14 +486,14 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
 
               <div className="space-y-5">
                 <VendorField label={t.labels.website}>
-                  <Input {...form.register("website")} dir="ltr" className="h-14 rounded-2xl text-base" />
+                  <Input aria-label={t.labels.website} {...form.register("website")} dir="ltr" className="h-14 rounded-2xl text-base" />
                 </VendorField>
                 <VendorRegistrationFiles files={files} onChange={setFiles} isRtl={isRtl} busy={isLoading} locked={!!uploadToken} />
               </div>
 
               <div className="space-y-3">
                 <VendorField label={t.labels.email}>
-                  <Input type="email" {...form.register("email")} className="h-14 rounded-2xl text-base" dir="ltr" />
+                  <Input aria-label={t.labels.email} type="email" {...form.register("email")} className="h-14 rounded-2xl text-base" dir="ltr" />
                   <VendorErrorText text={form.formState.errors.email?.message} isRtl={isRtl} />
                 </VendorField>
               </div>
@@ -513,13 +506,13 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
                   />
                   {t.privacyLabel}
                 </label>
+                {isRtl && <Link href="/ar/privacy-policy" target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-brand-dark underline underline-offset-4">اطّلع على سياسة الخصوصية</Link>}
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
       </div>
 
-      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+      {showDetails && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
         <div className="mt-6">
           <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
           <div
@@ -531,12 +524,13 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
         </div>
       )}
 
-      <div className="mt-8 border-t border-brand-dark/10 pt-6">
+      {showDetails && <div className="mt-8 border-t border-brand-dark/10 pt-6">
+        {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !turnstileToken && <p role="status" className="mb-3 text-secondary">{isRtl ? "أكمل التحقق لإتاحة إرسال الطلب." : "Complete verification to submit your application."}</p>}
         <Button type="submit" size="lg" disabled={isLoading || (!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !turnstileToken)} className="h-14 w-full rounded-2xl text-base ">
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t.submit}
         </Button>
         {submitError && <p className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">{submitError}</p>}
-      </div>
+      </div>}
     </form>
   );
 }

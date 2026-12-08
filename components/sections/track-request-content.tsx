@@ -50,9 +50,13 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
   const [loading, setLoading] = useState(Boolean(token));
   const [data, setData] = useState<TrackingData | null>(null);
   const [error, setError] = useState("");
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(token);
+  const [attempt, setAttempt] = useState(0);
+  const [unknownReference, setUnknownReference] = useState(false);
 
   useEffect(() => {
+    setInput(token);
+    setUnknownReference(false);
     if (!token) {
       // لا رمز في الرابط — نعرض خانة الإدخال بدل رسالة خطأ
       setLoading(false);
@@ -62,6 +66,7 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
     }
     let cancelled = false;
     setLoading(true);
+    setData(null);
     setError("");
     (async () => {
       try {
@@ -69,7 +74,12 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
         const body = (await res.json().catch(() => null)) as (TrackingData & { ok: true }) | { error?: string } | null;
         if (cancelled) return;
         if (!res.ok || !body || !("ok" in body)) {
-          setError(body && "error" in body && body.error ? body.error : interfaceCopy(isRtl, "track_request_content_001"));
+          setUnknownReference(res.status === 404);
+          if (res.status === 429) {
+            setError(isRtl ? "انتظر قليلًا قبل إعادة المحاولة." : "Please wait before trying again.");
+          } else {
+            setError(res.status === 404 ? interfaceCopy(isRtl, "track_request_content_001") : (isRtl ? "تعذّر جلب حالة الطلب الآن. أعد المحاولة أو تواصل مع فريق بيلد برقم الطلب." : "The order status is temporarily unavailable. Try again or contact Build with your reference."));
+          }
           return;
         }
         setData(body);
@@ -82,12 +92,16 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [token, isRtl]);
+  }, [token, isRtl, attempt]);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const value = input.trim();
     if (!value) return;
+    if (value === token) {
+      setAttempt(n => n + 1);
+      return;
+    }
     const base = isRtl ? "/ar/track-request" : "/track-request";
     router.push(`${base}?token=${encodeURIComponent(value)}`);
   };
@@ -102,14 +116,14 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
     <main className="build-tracking-page" id="main-content" dir={isRtl ? "rtl" : "ltr"}>
       <section className="flex min-h-[calc(100svh-72px)] items-center bg-[#f2f6f4] py-12 md:py-20" aria-labelledby="track-request-title">
         <Container>
-          <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className={isRtl ? "mx-auto grid max-w-lg gap-5" : "mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-2 lg:gap-16"}>
             <div className="max-w-xl">
-              <h1 id="track-request-title" className="text-3xl font-bold leading-tight tracking-tight text-brand-dark sm:text-4xl md:text-5xl">
+              <h1 id="track-request-title" className={`text-3xl font-bold leading-tight tracking-tight text-brand-dark sm:text-4xl${isRtl ? "" : " md:text-5xl"}`}>
                 {interfaceCopy(isRtl, "track_request_content_003")}
               </h1>
-              <p className="mt-5 max-w-lg text-base leading-8 text-brand-dark/75 md:text-lg">
-                {interfaceCopy(isRtl, "track_request_content_004")}
-              </p>
+              <p className="mt-4 text-base leading-7 text-secondary">{isRtl ? "أدخل رقم التتبّع الوارد في تأكيد طلبك. إذا استلمت التأكيد بالبريد، ستجد الرقم والرابط في الرسالة." : "Enter the reference from your request confirmation. If you received a confirmation email, it includes the reference and tracking link."}</p>
+              <a className="service-link" href="mailto:cs@build.sa">{isRtl ? "لم أجد رقم طلبي" : "Help me find my reference"}</a>
+              
             </div>
 
             <div className="rounded-[14px] border border-brand-dark/12 bg-white p-6 md:p-8">
@@ -152,16 +166,17 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
               ) : showSearch ? (
                 <form onSubmit={onSubmit}>
                   <label htmlFor="tracking-number" className="block text-sm font-semibold text-brand-dark">
-                    {interfaceCopy(isRtl, "track_request_content_009")}
+                    {isRtl ? "رقم التتبّع" : interfaceCopy(false, "track_request_content_009")}
                   </label>
                   <div className="mt-3 flex flex-col gap-3 sm:flex-row">
                     <input
                       id="tracking-number"
+                      required
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      placeholder={interfaceCopy(isRtl, "track_request_content_010")}
+                      placeholder={isRtl ? undefined : interfaceCopy(false, "track_request_content_010")}
                       dir="ltr"
-                      aria-invalid={Boolean(error)}
+                      aria-invalid={unknownReference}
                       aria-describedby={error ? "tracking-error" : undefined}
                       className="min-h-12 min-w-0 flex-1 rounded-lg border border-brand-dark/20 bg-white px-4 text-center text-brand-dark outline-none transition placeholder:text-brand-dark/70 focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
                     />

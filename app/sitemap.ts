@@ -22,14 +22,12 @@ function pair(
   return [
     {
       url: enUrl,
-      lastModified: new Date(),
       changeFrequency,
       priority,
       alternates: { languages },
     },
     {
       url: arUrl,
-      lastModified: new Date(),
       changeFrequency,
       priority,
       alternates: { languages },
@@ -40,7 +38,9 @@ function pair(
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...pair("/", "/ar", 1.0, "weekly"),
-    ...pair("/get-quote", "/ar/get-quote", 0.9, "weekly"),
+    ...pair("/about", "/ar/about", 0.7, "monthly"),
+    ...pair("/warranty", "/ar/warranty", 0.6, "monthly"),
+    { url: `${BASE}/get-quote`, priority: 0.9, changeFrequency: "weekly" },
     ...pair("/register", "/ar/register", 0.7, "monthly"),
     ...pair("/carriers/register", "/ar/carriers/register", 0.7, "monthly"),
     ...pair("/privacy-policy", "/ar/privacy-policy", 0.3, "yearly"),

@@ -1,32 +1,17 @@
 import Link from "next/link";
-import { AuroraText } from "@/components/ui/aurora-text";
 import { Button } from "@/components/ui/button";
 
-export function NotFoundContent() {
+export function NotFoundContent({ isRtl = true }: { isRtl?: boolean }) {
+  const base = isRtl ? "/ar" : "";
   return (
-    <div
-      dir="rtl"
-      className="flex min-h-screen flex-col items-center justify-center bg-brand-light px-6 text-center"
-    >
-      <div className="max-w-md">
-        <p className="text-8xl font-black">
-          <AuroraText>404</AuroraText>
-        </p>
-        <h1 className="mt-4 text-2xl font-bold text-brand-dark">
-          الصفحة غير موجودة
-        </h1>
-        <p className="mt-3 text-brand-dark/60 leading-relaxed">
-          عذراً، الصفحة التي تبحث عنها غير موجودة أو ربما تم نقلها.
-        </p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Button asChild size="lg" className="rounded-full">
-            <Link href="/">الرئيسية</Link>
-          </Button>
-          <Button asChild variant="outline" size="lg" className="rounded-full">
-            <Link href="/get-quote">اطلب عرض سعر</Link>
-          </Button>
-        </div>
+    <main dir={isRtl ? "rtl" : "ltr"} className="mx-auto max-w-3xl px-6 py-24">
+      <p className="border-b border-brand-dark/25 pb-4 text-xl" dir="ltr">404</p>
+      <h1 className="type-hero mt-8">{isRtl ? "الصفحة غير موجودة" : "Page not found"}</h1>
+      <p className="type-body mt-4">{isRtl ? "ارجع لدليل المواد أو ابدأ طلب تسعير لمشروعك." : "Browse the materials directory or start a quote for your project."}</p>
+      <div className="mt-8 flex flex-wrap gap-4">
+        <Button asChild><Link href={base || "/"}>{isRtl ? "الرئيسية" : "Home"}</Link></Button>
+        <Button asChild variant="outline"><Link href={base + "/get-quote"}>{isRtl ? "اطلب عرض سعر" : "Request a quote"}</Link></Button>
       </div>
-    </div>
+    </main>
   );
 }

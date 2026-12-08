@@ -1,4 +1,5 @@
-import { LegalPageContent } from "@/components/sections/legal-page-content";
+import Link from "next/link";
+import { LegalPageContent, H2, P, Ul } from "@/components/sections/legal-page-content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -8,21 +9,9 @@ export const metadata = pageMetadata({
   description: "اعرف ما البيانات التي تجمعها بيلد عند طلب التوريد أو تسجيل منشأتك، وكيف تستخدمها وتشاركها، وما حقوقك وكيف تتواصل معنا بشأن بياناتك.",
 });
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="type-section-title !mt-10 text-brand-dark first:!mt-0">{children}</h2>;
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="type-body text-brand-dark/80">{children}</p>;
-}
-
-function Ul({ children }: { children: React.ReactNode }) {
-  return <ul className="list-disc space-y-2 pr-5 type-body text-brand-dark/80">{children}</ul>;
-}
-
 export default function ArabicPrivacyPolicyPage() {
   return (
-    <LegalPageContent title="سياسة الخصوصية" badge="السياسات" isRtl>
+    <LegalPageContent current="privacy-policy" title="سياسة الخصوصية" isRtl>
       <P>
         تلتزم &quot;التوريدات المحلية&quot; (بيلد) بحماية البيانات الشخصية لعملائها ومورديها وناقليها وفق نظام حماية البيانات الشخصية الصادر بالمرسوم الملكي رقم م/19، ولوائحه التنفيذية الصادرة عن الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا). توضح هذه السياسة البيانات التي نجمعها، والغرض منها، وحقوقكم النظامية تجاهها.
       </P>
@@ -46,7 +35,7 @@ export default function ArabicPrivacyPolicyPage() {
 
       <H2>3. مشاركة البيانات مع أطراف ثالثة</H2>
       <P>
-        لا نبيع بياناتك. نشارك الحد الأدنى الضروري من البيانات مع مزودي خدمات موثوقين يعملون نيابة عنا لتشغيل المنصة، منهم: مزود نظام إدارة الموارد (Odoo) لتخزين ملفات التسجيل والطلبات، مزود إرسال البريد الإلكتروني (Resend) لإرسال رموز التحقق والإشعارات، وCloudflare للحماية من الاستخدام الآلي المسيء. تلتزم هذه الجهات بمعالجة البيانات فقط للأغراض المحددة من قِبلنا وبموجب ضوابط سرية تعاقدية.
+        لا نبيع بياناتك. نشارك الحد الأدنى الضروري من البيانات مع مزودي خدمات موثوقين يعملون نيابة عنا لتشغيل المنصة، منهم: أنظمة إدارة الطلبات والتوريد (Odoo أو ERPNext بحسب مسار الخدمة)، ونظام وافق لمزامنة بيانات التواصل مع الموردين عند تفعيل الربط، وخدمة البريد (Resend) لإرسال طلبات التسجيل ومرفقاتها إلى فريق بيلد ورموز التحقق والإشعارات، وCloudflare للحماية من الاستخدام الآلي المسيء. تلتزم هذه الجهات بمعالجة البيانات فقط للأغراض المحددة من قِبلنا وبموجب ضوابط سرية تعاقدية.
       </P>
 
       <H2>4. نقل البيانات خارج المملكة</H2>
@@ -77,7 +66,7 @@ export default function ArabicPrivacyPolicyPage() {
 
       <H2>8. ملفات الارتباط (الكوكيز)</H2>
       <P>
-        نستخدم ملفات ارتباط أساسية وأخرى تحليلية — التفاصيل الكاملة موضحة في <a href="/ar/cookies-policy" className="font-semibold text-brand-primary hover:underline">سياسة ملفات الارتباط</a>.
+        نستخدم ملفات ارتباط أساسية وأخرى تحليلية — التفاصيل الكاملة موضحة في <Link href="/ar/cookies-policy" className="font-semibold text-brand-primary hover:underline">سياسة ملفات الارتباط</Link>.
       </P>
 
       <H2>9. التحديثات على هذه السياسة</H2>

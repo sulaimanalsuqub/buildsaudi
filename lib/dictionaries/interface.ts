@@ -190,7 +190,7 @@ const copy = {
   },
   "vendor_registration_form_002": {
     "en": "Start your supplier application",
-    "ar": "ابدأ طلب الانضمام"
+    "ar": "سجّل كمورّد لدى بيلد"
   },
   "vendor_registration_form_003": {
     "en": "Complete the Build supplier application form.",

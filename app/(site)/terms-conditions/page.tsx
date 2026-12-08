@@ -1,4 +1,5 @@
-import { LegalPageContent } from "@/components/sections/legal-page-content";
+import Link from "next/link";
+import { LegalPageContent, H2, P } from "@/components/sections/legal-page-content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -8,24 +9,16 @@ export const metadata = pageMetadata({
   description: "Review the terms for using Build, requesting materials and registering as a supplier or carrier, including request reviews, quote confirmation and responsibilities.",
 });
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="type-section-title !mt-10 text-brand-dark first:!mt-0">{children}</h2>;
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="type-body text-brand-dark/80">{children}</p>;
-}
-
 export default function TermsPage() {
   return (
-    <LegalPageContent title="Terms & Conditions" badge="Policies">
+    <LegalPageContent current="terms-conditions" title="Terms & Conditions">
       <P>
         These Terms &amp; Conditions govern your relationship with Local Supplies (&quot;Build&quot;) when using our platform to request building material supply, or to register as a supplier or carrier. By using the platform, you agree to these terms.
       </P>
 
       <H2>1. Nature of the Service</H2>
       <P>
-        Build is an intermediary platform connecting building material supply requests with qualified suppliers and carriers. Every request or registration is reviewed internally before any final approval or matching; submitting a request or registering does not automatically obligate Build to fulfill or accept it.
+        Build reviews project material requirements and coordinates procurement and delivery with suppliers and carriers under the approved quotation. Every supply request and registration is reviewed before final approval. Submitting a request or registering does not automatically obligate Build to fulfill or accept it.
       </P>
 
       <H2>2. Registration &amp; Qualification</H2>
@@ -58,7 +51,7 @@ export default function TermsPage() {
 
       <H2>7. Data Protection</H2>
       <P>
-        Processing of your personal data is governed by our <a href="/privacy-policy" className="font-semibold text-brand-primary hover:underline">Privacy Policy</a>, which aligns with Saudi Arabia&apos;s Personal Data Protection Law and SDAIA guidance.
+        Processing of your personal data is governed by our <Link href="/privacy-policy" className="font-semibold text-brand-primary hover:underline">Privacy Policy</Link>, which aligns with Saudi Arabia&apos;s Personal Data Protection Law and SDAIA guidance.
       </P>
 
       <H2>8. Suspension or Termination of Access</H2>

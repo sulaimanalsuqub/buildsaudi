@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
+
 import { useEffect, useState } from "react";
+import { InvitationRecovery } from "./invitation-recovery";
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, Loader2, PackageCheck } from "lucide-react";
+import { Loader2, PackageCheck } from "lucide-react";
 
 import { VendorCompleteProfileForm } from "@/components/forms/vendor-complete-profile-form";
 import { Container } from "@/components/ui/container";
@@ -80,7 +81,7 @@ export function VendorCompleteContent({ isRtl = false }: VendorCompleteContentPr
 
   const t = {
     badge: textByLang(isRtl, "Complete Supply Profile", "إكمال ملف التوريد"),
-    title: textByLang(isRtl, "Your supply journey starts here", "رحلة توريد منتجاتك بدأت"),
+    title: textByLang(isRtl, "Complete your supply profile", "أكمل ملف التوريد"),
     body: textByLang(
       isRtl,
       "You were approved as a Build supplier. Verify your email and complete your profile to receive matching RFQ opportunities.",
@@ -95,28 +96,15 @@ export function VendorCompleteContent({ isRtl = false }: VendorCompleteContentPr
   };
 
   return (
-    <main dir={isRtl ? "rtl" : "ltr"}>
+    <main className="onboarding-record" dir={isRtl ? "rtl" : "ltr"}>
       <section className="bg-white py-12 md:py-16">
         <Container>
-          <div className="grid items-center gap-8 md:grid-cols-2">
+          <div className="max-w-3xl">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-brand-primary/25 bg-brand-primary/8 px-4 py-1.5 text-sm font-semibold text-brand-primary">
-                <PackageCheck className="h-4 w-4" />
-                {t.badge}
-              </span>
               <h1 className="type-hero mt-5 text-brand-dark">{t.title}</h1>
-              <p className="type-subheading mt-4 max-w-lg text-brand-dark/62">{t.body}</p>
+              {data && !loading && !error && !completed && <p className="type-subheading mt-4 max-w-lg text-brand-dark/62">{t.body}</p>}
             </div>
-            <div>
-              <Image
-                src="/images/build-truck-vendor.png"
-                alt={textByLang(isRtl, "Build supply truck", "شاحنة بيلد للتوريد")}
-                width={600}
-                height={400}
-                className="w-full object-contain"
-                priority
-              />
-            </div>
+
           </div>
         </Container>
       </section>
@@ -135,13 +123,7 @@ export function VendorCompleteContent({ isRtl = false }: VendorCompleteContentPr
               <p className="mt-3 text-brand-dark/75">{t.completedBody}</p>
             </div>
           ) : error ? (
-            <div className="mx-auto max-w-5xl rounded-2xl border border-red-200 bg-white p-8 text-center">
-              <AlertCircle className="mx-auto h-12 w-12 text-red-500" />
-              <h2 className="mt-4 text-xl font-bold text-brand-dark">
-                {textByLang(isRtl, "Invalid Invitation", "رابط غير صالح")}
-              </h2>
-              <p className="mt-3 text-brand-dark/75">{error}</p>
-            </div>
+            <InvitationRecovery isRtl={isRtl} kind="vendor" message={error} />
           ) : data ? (
             <VendorCompleteProfileForm
               isRtl={isRtl}

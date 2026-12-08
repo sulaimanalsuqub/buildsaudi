@@ -13,7 +13,7 @@ const originalFetch = globalThis.fetch;
 const originalEnv = { ...process.env };
 let writes = 0;
 let captchaValid = true;
-let odooFails = false;
+let mailFails = false;
 const payload = {
   establishment_name: "Route Test Supplier", country: "السعودية", supplier_type: "local",
   business_type: "distributor", contact_name: "Route Contact", email: "route@example.test",
@@ -21,27 +21,27 @@ const payload = {
   preferred_language: "ar", privacy_accepted: true, terms_accepted: true, turnstile_token: "test-token",
 };
 beforeEach(() => {
-  resetSharedStoreForTests(); writes = 0; captchaValid = true; odooFails = false;
-  process.env.VENDOR_ODOO_BASE_URL = "https://odoo.example.test";
-  process.env.VENDOR_ODOO_DATABASE = "test"; process.env.VENDOR_ODOO_API_KEY = "test-secret";
+  resetSharedStoreForTests(); writes = 0; captchaValid = true; mailFails = false;
+  process.env.RESEND_API_KEY = "re_test";
+  process.env.ADMIN_EMAIL = "intake@example.test";
+  process.env.UPLOAD_TOKEN_SECRET = "test-signing-key";
+  delete process.env.WAFEQ_API_KEY;
   process.env.TURNSTILE_SECRET_KEY = "test-captcha-secret";
   delete process.env.BUILD_OPT_BASE_URL; delete process.env.PUBLIC_INTAKE_SERVICE_SECRET;
   delete process.env.UPSTASH_REDIS_REST_URL; delete process.env.UPSTASH_REDIS_REST_TOKEN;
   globalThis.fetch = async (url, init) => {
     const target = new URL(String(url));
     if (target.hostname === "challenges.cloudflare.com") return Response.json({ success: captchaValid });
-    assert.equal(target.hostname, "odoo.example.test", "no Build-OPT dependency or unexpected destination");
-    if (odooFails) return Response.json({ message: "private diagnostic" }, { status: 401 });
-    const body = JSON.parse(String(init?.body));
-    switch (target.pathname) {
-      case "/json/2/res.partner/search_read": return Response.json([]);
-      case "/json/2/res.country/search_read":
-        assert.deepEqual(body.domain, [["code", "=", "SA"]]); return Response.json([{ id: 192 }]);
-      case "/json/2/res.partner.category/search_read": return Response.json([{ id: 1, name: "Supplier" }, { id: 14, name: "pending_review" }, { id: 21, name: "السباكة وأنظمة الأنابيب" }]);
-      case "/json/2/res.partner/create":
-        writes++; assert.equal(body.vals_list[0].name, "Route Test Supplier"); return Response.json([101]);
-      default: throw new Error(`Unexpected request ${target.pathname}`);
+    assert.equal(target.hostname, "api.resend.com");
+    assert.equal(target.pathname, "/emails");
+    if (mailFails) return Response.json({ name: "application_error", message: "private diagnostic" }, { status: 503 });
+    const mail = JSON.parse(String(init?.body));
+    if ([mail.to].flat().includes("intake@example.test")) {
+      assert.ok(mail.html.includes(payload.establishment_name));
+      writes++;
     }
+    return Response.json({ id: "test-email" });
+
   };
 });
 afterEach(() => { globalThis.fetch = originalFetch; process.env = { ...originalEnv }; });
@@ -51,24 +51,24 @@ async function submit(body: unknown) {
   const { NextRequest } = await import("next/server.js");
   return POST(new NextRequest("https://build.example.test/api/vendors/register", { method: "POST", body: JSON.stringify(body) }));
 }
-test("public route saves directly to Odoo without any Build-OPT configuration", async () => {
+test("public route records the supplier in the intake inbox without an ERP", async () => {
   const response = await submit(payload);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true, status: "registered" });
   assert.equal(writes, 1);
 });
-test("public route rejects failed CAPTCHA before contacting Odoo", async () => {
+test("public route rejects failed CAPTCHA before recording the application", async () => {
   captchaValid = false;
   assert.equal((await submit(payload)).status, 400); assert.equal(writes, 0);
 });
-test("registration issues file authorization for the actual created vendor", async () => {
-  const { readVendorFilesToken } = await import("./vendor-registration-files.ts");
+test("registration issues file authorization for the emailed registration", async () => {
+  const { readTempVendorFilesToken } = await import("./vendor-registration-files.ts");
   const files = [{ name: "catalog.pdf", type: "application/pdf", size: 100, sha256: "a".repeat(64) }];
   const response = await submit({ ...payload, files });
   assert.equal(response.status, 200);
   const body = await response.json();
-  const authorization = readVendorFilesToken(body.uploadToken);
-  assert.equal(authorization.vendorId, 101);
+  const authorization = readTempVendorFilesToken(body.uploadToken);
+  assert.match(authorization.reference, /^[a-f0-9]{16}$/);
   assert.deepEqual(authorization.files, files);
 });
 test("rejects oversize and excessive files before creating the vendor", async () => {
@@ -80,8 +80,8 @@ test("rejects oversize and excessive files before creating the vendor", async ()
 test("public route refuses missing consent without creating a supplier", async () => {
   assert.equal((await submit({ ...payload, privacy_accepted: false })).status, 400); assert.equal(writes, 0);
 });
-test("public route reports Odoo unavailability without claiming success or exposing diagnostics", async () => {
-  odooFails = true;
+test("public route reports intake email failure without claiming success or exposing diagnostics", async () => {
+  mailFails = true;
   const response = await submit(payload);
   assert.equal(response.status, 503);
   const body = await response.json(); assert.equal(body.ok, undefined);

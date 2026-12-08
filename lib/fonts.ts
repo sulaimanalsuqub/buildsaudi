@@ -1,7 +1,7 @@
-import { Vazirmatn } from "next/font/google";
+import localFont from "next/font/local";
 
-export const siteFont = Vazirmatn({
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+export const siteFont = localFont({
+  src: "../app/fonts/Vazirmatn.ttf",
+  weight: "100 900",
   display: "swap",
 });

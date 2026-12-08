@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { InvitationRecovery } from "./invitation-recovery";
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, Loader2, Truck } from "lucide-react";
+import { Loader2, Truck } from "lucide-react";
 
 import { CarrierCompleteProfileForm } from "@/components/forms/carrier-complete-profile-form";
 import { Container } from "@/components/ui/container";
@@ -79,7 +80,7 @@ export function CarrierCompleteContent({ isRtl = false }: CarrierCompleteContent
 
   const t = {
     badge: textByLang(isRtl, "Complete Carrier Profile", "إكمال ملف الناقل"),
-    title: textByLang(isRtl, "Your carrier journey starts here", "رحلة انضمامكم كناقل بدأت"),
+    title: textByLang(isRtl, "Complete your carrier profile", "أكمل ملف الناقل"),
     body: textByLang(
       isRtl,
       "You were approved as a Build carrier. Complete your profile to receive matching shipment requests.",
@@ -94,16 +95,12 @@ export function CarrierCompleteContent({ isRtl = false }: CarrierCompleteContent
   };
 
   return (
-    <main dir={isRtl ? "rtl" : "ltr"}>
+    <main className="onboarding-record" dir={isRtl ? "rtl" : "ltr"}>
       <section className="bg-white py-12 md:py-16">
         <Container>
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-primary/25 bg-brand-primary/8 px-4 py-1.5 text-sm font-semibold text-brand-primary">
-              <Truck className="h-4 w-4" />
-              {t.badge}
-            </span>
             <h1 className="type-hero mt-5 text-brand-dark">{t.title}</h1>
-            <p className="type-subheading mt-4 max-w-lg text-brand-dark/62">{t.body}</p>
+            {data && !loading && !error && !completed && <p className="type-subheading mt-4 max-w-lg text-brand-dark/62">{t.body}</p>}
           </div>
         </Container>
       </section>
@@ -122,13 +119,7 @@ export function CarrierCompleteContent({ isRtl = false }: CarrierCompleteContent
               <p className="mt-3 text-brand-dark/75">{t.completedBody}</p>
             </div>
           ) : error ? (
-            <div className="mx-auto max-w-5xl rounded-2xl border border-red-200 bg-white p-8 text-center">
-              <AlertCircle className="mx-auto h-12 w-12 text-red-500" />
-              <h2 className="mt-4 text-xl font-bold text-brand-dark">
-                {textByLang(isRtl, "Invalid Invitation", "رابط غير صالح")}
-              </h2>
-              <p className="mt-3 text-brand-dark/75">{error}</p>
-            </div>
+            <InvitationRecovery isRtl={isRtl} kind="carrier" message={error} />
           ) : data ? (
             <CarrierCompleteProfileForm
               isRtl={isRtl}

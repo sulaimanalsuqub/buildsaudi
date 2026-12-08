@@ -1,4 +1,4 @@
-import { LegalPageContent } from "@/components/sections/legal-page-content";
+import { LegalPageContent, H2, P, Ul } from "@/components/sections/legal-page-content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -8,21 +8,9 @@ export const metadata = pageMetadata({
   description: "تعرّف على استخدام بيلد لملفات تعريف الارتباط لتشغيل الموقع وحمايته وفهم استخدامه، والفرق بين أنواعها وكيفية التحكم في إعداداتها.",
 });
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="type-section-title !mt-10 text-brand-dark first:!mt-0">{children}</h2>;
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="type-body text-brand-dark/80">{children}</p>;
-}
-
-function Ul({ children }: { children: React.ReactNode }) {
-  return <ul className="list-disc space-y-2 pr-5 type-body text-brand-dark/80">{children}</ul>;
-}
-
 export default function ArabicCookiesPolicyPage() {
   return (
-    <LegalPageContent title="سياسة ملفات الارتباط" badge="السياسات" isRtl>
+    <LegalPageContent current="cookies-policy" title="سياسة ملفات الارتباط" isRtl>
       <P>
         تستخدم بيلد ملفات ارتباط (كوكيز) لتشغيل الموقع وتحسين تجربتك. توضح هذه السياسة أنواع الملفات المستخدمة والغرض من كل نوع، بما يتوافق مع نظام حماية البيانات الشخصية.
       </P>

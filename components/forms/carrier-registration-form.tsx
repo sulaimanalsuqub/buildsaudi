@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Script from "next/script";
-import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, ClipboardCheck, Loader2, ShieldCheck } from "lucide-react";
 import { EmailVerify } from "@/components/ui/email-verify";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -128,7 +127,7 @@ export function CarrierRegistrationForm({ isRtl = false }: CarrierRegistrationFo
   }, []);
 
   const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues, mode: "onBlur" });
-  const values = form.watch();
+  const values = useWatch({ control: form.control, compute: fields => fields });
   const isSaudi = isSaudiSupplierCountry(values.country);
   const emailVerified = !!verifiedEmail && verifiedEmail === values.email.trim().toLowerCase() && !!emailToken;
 
@@ -233,7 +232,7 @@ export function CarrierRegistrationForm({ isRtl = false }: CarrierRegistrationFo
 
       <div className="space-y-5">
         <VendorField label={t.labels.country}>
-          <select
+          <select aria-label={t.labels.country}
             value={values.country}
             onChange={(e) => form.setValue("country", e.target.value, { shouldValidate: true })}
             className="h-12 w-full rounded-xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
@@ -247,27 +246,24 @@ export function CarrierRegistrationForm({ isRtl = false }: CarrierRegistrationFo
         </VendorField>
 
         <VendorField label={t.labels.establishmentName}>
-          <Input {...form.register("establishmentName")} autoComplete="organization" className="h-12 text-base" autoFocus />
+          <Input aria-label={t.labels.establishmentName} {...form.register("establishmentName")} autoComplete="organization" className="h-12 text-base" autoFocus />
           <VendorErrorText text={form.formState.errors.establishmentName?.message} isRtl={isRtl} />
         </VendorField>
 
-        <AnimatePresence>
           {showContactName && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <VendorField label={t.labels.contactName}>
-                <Input {...form.register("contactName")} className="h-12 text-base" />
+                <Input aria-label={t.labels.contactName} {...form.register("contactName")} className="h-12 text-base" />
                 <VendorErrorText text={form.formState.errors.contactName?.message} isRtl={isRtl} />
               </VendorField>
               <VendorField label={t.labels.jobTitle}>
-                <Input {...form.register("jobTitle")} className="h-12 text-base" />
+                <Input aria-label={t.labels.jobTitle} {...form.register("jobTitle")} className="h-12 text-base" />
               </VendorField>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
 
-        <AnimatePresence>
           {showPhone && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            <div>
               <VendorField label={t.labels.contactNumber}>
                 <VendorPhoneInput
                   value={values.contactNumber}
@@ -277,13 +273,11 @@ export function CarrierRegistrationForm({ isRtl = false }: CarrierRegistrationFo
                 />
                 <VendorErrorText text={form.formState.errors.contactNumber?.message} isRtl={isRtl} />
               </VendorField>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
 
-        <AnimatePresence>
           {showDetails && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+            <div className="space-y-5">
               <VendorField label={t.labels.serviceAreas}>
                 <VendorOptionGrid>
                   {regions.map((r) => (
@@ -326,7 +320,7 @@ export function CarrierRegistrationForm({ isRtl = false }: CarrierRegistrationFo
               </VendorField>
 
               <VendorField label={t.labels.shortDescription}>
-                <textarea
+                <textarea aria-label={t.labels.shortDescription}
                   {...form.register("shortDescription")}
                   className="min-h-[96px] w-full rounded-xl border border-brand-dark/15 bg-white px-4 py-3 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
                 />
@@ -334,12 +328,12 @@ export function CarrierRegistrationForm({ isRtl = false }: CarrierRegistrationFo
               </VendorField>
 
               <VendorField label={t.labels.website}>
-                <Input {...form.register("website")} dir="ltr" className="h-12 text-base" />
+                <Input aria-label={t.labels.website} {...form.register("website")} dir="ltr" className="h-12 text-base" />
               </VendorField>
 
               <div className="space-y-3">
                 <VendorField label={t.labels.email}>
-                  <Input
+                  <Input aria-label={t.labels.email}
                     type="email"
                     {...form.register("email", {
                       onChange: () => {
@@ -388,9 +382,8 @@ export function CarrierRegistrationForm({ isRtl = false }: CarrierRegistrationFo
                   {t.termsLabel}
                 </label>
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
       </div>
 
       {emailVerified && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (

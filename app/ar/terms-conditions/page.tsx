@@ -1,4 +1,5 @@
-import { LegalPageContent } from "@/components/sections/legal-page-content";
+import Link from "next/link";
+import { LegalPageContent, H2, P } from "@/components/sections/legal-page-content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -8,24 +9,16 @@ export const metadata = pageMetadata({
   description: "تعرّف على شروط طلب التوريد والتسجيل كمورد أو ناقل لدى بيلد، وآلية مراجعة الطلبات وتأكيد العروض، ومسؤوليات المستخدم وحدود الخدمة.",
 });
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="type-section-title !mt-10 text-brand-dark first:!mt-0">{children}</h2>;
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="type-body text-brand-dark/80">{children}</p>;
-}
-
 export default function ArabicTermsPage() {
   return (
-    <LegalPageContent title="الشروط والأحكام" badge="السياسات" isRtl>
+    <LegalPageContent current="terms-conditions" title="الشروط والأحكام" isRtl>
       <P>
         تحدد هذه الشروط والأحكام العلاقة بينك وبين &quot;التوريدات المحلية&quot; (بيلد) عند استخدام منصتنا لطلب توريد مواد البناء، أو التسجيل كمورد أو ناقل. باستخدامك المنصة فإنك توافق على هذه الشروط.
       </P>
 
       <H2>1. طبيعة الخدمة</H2>
       <P>
-        بيلد منصة وسيطة تربط بين طلبات توريد مواد البناء والموردين والناقلين المؤهَّلين. تتم مراجعة كل طلب أو تسجيل داخلياً قبل أي اعتماد نهائي أو مطابقة، ولا يُعتبر إرسال الطلب أو التسجيل التزاماً تلقائياً من بيلد بالتنفيذ أو القبول.
+        تراجع بيلد احتياجات المشروع من مواد البناء، وتنسّق المشتريات والتوريد مع الموردين والناقلين وفق العرض المعتمد. يخضع كل طلب توريد أو تسجيل للمراجعة قبل الاعتماد النهائي، ولا يُعتبر إرسال الطلب أو التسجيل التزاماً تلقائياً من بيلد بالتنفيذ أو القبول.
       </P>
 
       <H2>2. التسجيل والتأهيل</H2>
@@ -58,7 +51,7 @@ export default function ArabicTermsPage() {
 
       <H2>7. حماية البيانات</H2>
       <P>
-        تخضع معالجة بياناتك الشخصية لأحكام <a href="/ar/privacy-policy" className="font-semibold text-brand-primary hover:underline">سياسة الخصوصية</a>، المتوافقة مع نظام حماية البيانات الشخصية السعودي وضوابط الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا).
+        تخضع معالجة بياناتك الشخصية لأحكام <Link href="/ar/privacy-policy" className="font-semibold text-brand-primary hover:underline">سياسة الخصوصية</Link>، المتوافقة مع نظام حماية البيانات الشخصية السعودي وضوابط الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا).
       </P>
 
       <H2>8. تعليق أو إنهاء الوصول</H2>

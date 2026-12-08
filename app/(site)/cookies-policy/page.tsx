@@ -1,4 +1,4 @@
-import { LegalPageContent } from "@/components/sections/legal-page-content";
+import { LegalPageContent, H2, P, Ul } from "@/components/sections/legal-page-content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -8,21 +8,9 @@ export const metadata = pageMetadata({
   description: "Learn how Build uses cookies to operate and protect the website and analyse usage. Explore cookie types and how to manage your settings.",
 });
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="type-section-title !mt-10 text-brand-dark first:!mt-0">{children}</h2>;
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="type-body text-brand-dark/80">{children}</p>;
-}
-
-function Ul({ children }: { children: React.ReactNode }) {
-  return <ul className="list-disc space-y-2 pl-5 type-body text-brand-dark/80">{children}</ul>;
-}
-
 export default function CookiesPolicyPage() {
   return (
-    <LegalPageContent title="Cookies Policy" badge="Policies">
+    <LegalPageContent current="cookies-policy" title="Cookies Policy">
       <P>
         Build uses cookies to run the website and improve your experience. This policy explains the types of cookies we use and their purpose, in line with the Personal Data Protection Law.
       </P>

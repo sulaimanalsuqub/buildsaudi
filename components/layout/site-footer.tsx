@@ -4,13 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Instagram, Linkedin, Mail, MessageCircle, X as XIcon } from "lucide-react";
 
-import { Grid } from "@/components/ui/grid";
-import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
-import { WarrantySeal } from "@/components/ui/warranty-seal";
+
+
 
 const SUPPORT_EMAIL = "cs@build.sa";
-const SUPPORT_PHONE_DISPLAY = "0553771777";
-const SUPPORT_WHATSAPP_HREF = `https://wa.me/966553771777?text=${encodeURIComponent("هلابيلد")}`;
+const SUPPORT_PHONE_DISPLAY = "0510190979";
+const SUPPORT_WHATSAPP_HREF = "https://wa.me/966510190979";
 
 const SOCIAL_LINKS = [
   { href: "https://www.linkedin.com/company/buildsaudi", label: "LinkedIn", Icon: Linkedin },
@@ -43,71 +42,58 @@ type SiteFooterProps = {
 export function SiteFooter({ isRtl = false }: SiteFooterProps) {
   const legalBase = isRtl ? "/ar" : "";
   const year = new Date().getFullYear();
-  const links = {
-    main: [
-      { href: `${legalBase}/about`, label: interfaceCopy(isRtl, "site_footer_001") },
-      { href: isRtl ? "/ar/get-quote" : "/get-quote", label: interfaceCopy(isRtl, "site_footer_002") },
-      { href: isRtl ? "/ar/register" : "/register", label: interfaceCopy(isRtl, "site_footer_003") },
-    ],
-    legal: [
-      { href: `${legalBase}/#how-it-works`, label: interfaceCopy(isRtl, "site_footer_004") },
-      { href: `${legalBase}/warranty`, label: interfaceCopy(isRtl, "site_footer_005") },
-      { href: `${legalBase}/privacy-policy`, label: interfaceCopy(isRtl, "site_footer_006") },
-      { href: `${legalBase}/terms-conditions`, label: interfaceCopy(isRtl, "site_footer_007") },
-      { href: `${legalBase}/cookies-policy`, label: interfaceCopy(isRtl, "site_footer_008") },
-    ],
-  };
+  const services = [
+    { href: `${legalBase}/get-quote`, label: isRtl ? "اطلب عرض سعر" : "Request a quote" },
+    { href: `${legalBase}/track-request`, label: isRtl ? "تتبّع طلبك" : "Track your request" },
+    { href: `${legalBase}/register`, label: isRtl ? "انضم كمورّد" : "Become a supplier" },
+    { href: `${legalBase}/carriers/register`, label: isRtl ? "التعاون مع شركات النقل" : "Carrier enquiries" },
+    { href: `${legalBase}/#how-it-works`, label: isRtl ? "آلية التوريد" : "How to order" },
+  ];
+  const policies = [
+    { href: `${legalBase}/about`, label: interfaceCopy(isRtl, "site_footer_001") },
+    { href: `${legalBase}/warranty`, label: interfaceCopy(isRtl, "site_footer_005") },
+    { href: `${legalBase}/privacy-policy`, label: interfaceCopy(isRtl, "site_footer_006") },
+    { href: `${legalBase}/terms-conditions`, label: interfaceCopy(isRtl, "site_footer_007") },
+    { href: `${legalBase}/cookies-policy`, label: interfaceCopy(isRtl, "site_footer_008") },
+  ];
 
   return (
-    <footer dir={isRtl ? "rtl" : "ltr"} className="site-footer relative bg-[var(--color-paper)] pt-14 text-[var(--color-ink)] md:pt-16">
-      <Grid className="gap-y-10 md:gap-y-14">
-        <div className="col-span-4 sm:col-span-8 lg:col-span-4">
-          <Link prefetch={false} href={isRtl ? "/ar" : "/"} aria-label={interfaceCopy(isRtl, "site_footer_009")} className="inline-block">
-            <Image src={isRtl ? "/brand/logo-ar.png" : "/brand/logo-en.png"} alt={interfaceCopy(isRtl, "site_footer_010")} width={isRtl ? 2883 : 2846} height={isRtl ? 1231 : 1287} className="h-auto w-36 md:w-40" />
-          </Link>
-          <p className="mt-5 max-w-xs text-base leading-8 text-[var(--color-muted)]">{interfaceCopy(isRtl, "site_footer_011")}</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {SOCIAL_LINKS.map(({ href, label, Icon }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-line)] text-[var(--color-ink)] transition-colors hover:bg-[var(--color-soft)]"><Icon className="h-4 w-4" aria-hidden="true" /></a>)}
+    <footer className="site-footer" dir={isRtl ? "rtl" : "ltr"}>
+      <div className="marketing-container">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <Link href={legalBase || "/"} aria-label={interfaceCopy(isRtl, "site_footer_009")}>
+              <Image src={isRtl ? "/brand/logo-ar.svg" : "/brand/logo-en.svg"} alt={interfaceCopy(isRtl, "site_footer_010")} width={180} height={80} />
+            </Link>
+            <p>{isRtl ? "توريد مواد البناء والتشطيب للمشاريع في السعودية" : "Building materials and finishes for projects in Saudi Arabia"}</p>
+            <div className="footer-contact">
+              <a href={SUPPORT_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" />{isRtl ? "واتساب" : "WhatsApp"} <bdi>{SUPPORT_PHONE_DISPLAY}</bdi></a>
+              <a href={`mailto:${SUPPORT_EMAIL}`}><Mail size={18} aria-hidden="true" /><bdi>{SUPPORT_EMAIL}</bdi></a>
+            </div>
+          </div>
+          <FooterColumn title={isRtl ? "خدمات بيلد" : "Build services"} links={services} />
+          <FooterColumn title={isRtl ? "عن بيلد والسياسات" : "Company and policies"} links={policies} />
+        </div>
+        <div className="footer-base">
+          <p>{isRtl ? `© ${year} بيلد · جميع الحقوق محفوظة` : `© ${year} Build · All rights reserved`}</p>
+          <a className="footer-return" href="#page-content">{isRtl ? "العودة للأعلى" : "Back to top"} ↑</a>
+          <div className="footer-social">
+            {SOCIAL_LINKS.map(({ href, label, Icon }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon className="h-5 w-5" /></a>
+            ))}
           </div>
         </div>
-        <div className="col-span-2 sm:col-span-4 lg:col-span-2"><FooterColumn title={interfaceCopy(isRtl, "site_footer_013")} links={links.main} /></div>
-        <div className="col-span-2 sm:col-span-4 lg:col-span-2"><FooterColumn title={interfaceCopy(isRtl, "site_footer_014")} links={links.legal} /></div>
-        <div className="col-span-4 sm:col-span-8 lg:col-span-4">
-          <h2 className="text-sm font-bold">{interfaceCopy(isRtl, "site_footer_015")}</h2>
-          <a href={SUPPORT_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" dir="ltr" className="mt-5 flex min-h-11 w-fit items-center gap-3 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:underline"><MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />{SUPPORT_PHONE_DISPLAY}</a>
-          <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="mt-2 flex min-h-11 w-fit items-center gap-3 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:underline"><Mail className="h-4 w-4 shrink-0" aria-hidden="true" />{SUPPORT_EMAIL}</a>
-          <Link prefetch={false} href={`${legalBase}/warranty`} className="mt-5 inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-[var(--color-ink)] hover:underline">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--color-line)]"><WarrantySeal className="h-6 w-auto" /></span>
-            {interfaceCopy(isRtl, "site_footer_012")}
-          </Link>
-        </div>
-        <div className="col-span-4 mt-1 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-line)] py-5 pe-16 text-xs leading-6 text-[var(--color-muted)] sm:col-span-8 lg:col-span-12">
-          <p>{isRtl ? `© ${year} بيلد. جميع الحقوق محفوظة.` : `© ${year} Build. All rights reserved.`}</p>
-          <Link prefetch={false} href={isRtl ? "/ar/register" : "/register"} className="inline-flex min-h-11 items-center gap-3 font-semibold text-[var(--color-ink)] hover:underline">{interfaceCopy(isRtl, "site_footer_016")}</Link>
-        </div>
-      </Grid>
-      <ScrollToTopButton />
+      </div>
+
     </footer>
   );
 }
 
-function FooterColumn({
-  title,
-  links,
-}: {
-  title: string;
-  links: { href: string; label: string }[];
-}) {
+function FooterColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
-    <div>
-      <h2 className="text-sm font-bold text-[var(--color-ink)]">{title}</h2>
-      <div className="mt-5 grid gap-1">
-        {links.map((link) => (
-          <Link prefetch={false} key={link.href} href={link.href} className="flex min-h-11 items-center text-sm leading-6 text-[var(--color-muted)] transition hover:text-[var(--color-ink)] hover:underline">
-            {link.label}
-          </Link>
-        ))}
-      </div>
-    </div>
+    <nav aria-label={title} className="footer-nav">
+      <h2>{title}</h2>
+      {links.map(({ href, label }) => <Link prefetch={false} key={href} href={href}>{label}</Link>)}
+    </nav>
   );
 }

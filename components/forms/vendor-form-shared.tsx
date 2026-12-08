@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { CheckCircle2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Label } from "@/components/ui/label";
 import { RadioGroupItem } from "@/components/ui/radio-group";
 import {
   composeVendorPhone,
@@ -26,11 +25,11 @@ export function VendorField({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-2", className)}>
-      <Label>{label}</Label>
+    <fieldset className={cn("min-w-0 space-y-2", className)}>
+      <legend className="text-sm font-semibold">{label}</legend>
       {helper && <p className="text-sm leading-6 text-brand-dark/58">{helper}</p>}
       {children}
-    </div>
+    </fieldset>
   );
 }
 
@@ -168,6 +167,7 @@ export function VendorPhoneInput({
         ))}
       </select>
       <input
+        aria-label={isRtl ? "رقم الجوال" : "Mobile number"}
         type="tel"
         inputMode="numeric"
         autoComplete="tel-national"
@@ -223,6 +223,7 @@ export function VendorTagInput({
         </span>
       ))}
       <input
+        aria-label={placeholder}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {

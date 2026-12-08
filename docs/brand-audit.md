@@ -6,9 +6,9 @@ The live brand positions Build as a Saudi building-materials and finishes suppli
 | Token | Existing evidence | Decision |
 |---|---|---|
 | Deep green | tailwind brand.dark/primary #003932 | Preserve |
-| Lime | tailwind brand.accent #C5D92D | Preserve; dark text for contrast |
+| Mint | tailwind brand.accent #00D596 | Preserve; dark text for contrast |
 | Warm neutral | tailwind brand.light #F4F3EB | Preserve |
-| Secondary green | existing homepage #087d39 | Consolidate actions around lime/deep green |
+| Secondary green | existing homepage #087d39 | Consolidate actions around mint/deep green |
 | Type | local GT America Arabic, weights 300–900 | Retain assets; use requested IBM Arabic/Latin pairing via next/font |
 | Radius | premium 16px; cards 12–16px; pill controls | 16px surfaces, 12px controls; phone shell is a device exception |
 | Shadows | subtle offset green-tinted document shadow | One restrained elevation token |

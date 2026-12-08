@@ -66,12 +66,15 @@ test("shared OTP rate limit survives parallel calls", async () => {
   assert.equal(results.filter((r) => !r.ok).length, 3);
 });
 
-test("production refuses to process protected operations without shared Redis", async () => {
+test("without Redis, the production fallback blocks repeated claims within one instance", async () => {
   const env = process.env as Record<string, string | undefined>;
   const oldNode = env.NODE_ENV; const oldUrl = env.UPSTASH_REDIS_REST_URL; const oldToken = env.UPSTASH_REDIS_REST_TOKEN;
   env.NODE_ENV = "production"; delete env.UPSTASH_REDIS_REST_URL; delete env.UPSTASH_REDIS_REST_TOKEN;
   try {
-    await assert.rejects(() => claimSubmission("production-missing-store", { status: "processing", submissionId: "blocked", correlationId: "c" }), /Shared Redis is required/);
+    resetSharedStoreForTests();
+    const state = { status: "processing" as const, submissionId: "local", correlationId: "c" };
+    assert.equal((await claimSubmission("production-missing-store", state)).claimed, true);
+    assert.equal((await claimSubmission("production-missing-store", state)).claimed, false);
   } finally {
     if (oldNode === undefined) delete env.NODE_ENV; else env.NODE_ENV = oldNode;
     if (oldUrl === undefined) delete env.UPSTASH_REDIS_REST_URL; else env.UPSTASH_REDIS_REST_URL = oldUrl;

@@ -33,7 +33,7 @@ export function AuroraText({ children, className = "" }: AuroraTextProps) {
       const h = canvas!.height;
       ctx!.clearRect(0, 0, w, h);
 
-      // Brand colors: dark #003932, primary #09B14B, accent #C5D92D
+      // Brand colors: dark #003932, primary #09B14B, accent #00D596
       const grad = ctx!.createLinearGradient(
         Math.sin(t * 0.4) * w * 0.3 + w * 0.2,
         0,
@@ -42,7 +42,7 @@ export function AuroraText({ children, className = "" }: AuroraTextProps) {
       );
       grad.addColorStop(0, "#003932");
       grad.addColorStop(0.35 + Math.sin(t * 0.5) * 0.15, "#09B14B");
-      grad.addColorStop(0.65 + Math.cos(t * 0.4) * 0.15, "#C5D92D");
+      grad.addColorStop(0.65 + Math.cos(t * 0.4) * 0.15, "#00D596");
       grad.addColorStop(1, "#09B14B");
 
       ctx!.fillStyle = grad;

@@ -1,4 +1,5 @@
-import { LegalPageContent } from "@/components/sections/legal-page-content";
+import Link from "next/link";
+import { LegalPageContent, H2, P, Ul } from "@/components/sections/legal-page-content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -8,21 +9,9 @@ export const metadata = pageMetadata({
   description: "Learn what data Build collects when you request materials or register your business, how it is used and shared, and how to contact us about your data rights.",
 });
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="type-section-title !mt-10 text-brand-dark first:!mt-0">{children}</h2>;
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="type-body text-brand-dark/80">{children}</p>;
-}
-
-function Ul({ children }: { children: React.ReactNode }) {
-  return <ul className="list-disc space-y-2 pl-5 type-body text-brand-dark/80">{children}</ul>;
-}
-
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPageContent title="Privacy Policy" badge="Policies">
+    <LegalPageContent current="privacy-policy" title="Privacy Policy">
       <P>
         Local Supplies (&quot;Build&quot;) is committed to protecting the personal data of its customers, suppliers, and carriers under Saudi Arabia&apos;s Personal Data Protection Law (PDPL, Royal Decree M/19) and its implementing regulations issued by the Saudi Data and AI Authority (SDAIA). This policy explains what data we collect, why, and your rights over it.
       </P>
@@ -46,7 +35,7 @@ export default function PrivacyPolicyPage() {
 
       <H2>3. Sharing Data with Third Parties</H2>
       <P>
-        We do not sell your data. We share the minimum necessary data with trusted service providers acting on our behalf, including: our ERP provider (Odoo) for storing registration and request records, our email provider (Resend) for sending verification codes and notifications, and Cloudflare for protection against automated abuse. These providers are contractually bound to process data only for the purposes we specify.
+        We do not sell your data. We share the minimum necessary data with trusted service providers acting on our behalf, including: our procurement systems (Odoo or ERPNext, depending on the service), Wafeq for syncing supplier contact details when enabled, our email provider (Resend) for routing registration requests and attachments to Build and sending verification codes and notifications, and Cloudflare for protection against automated abuse. These providers are contractually bound to process data only for the purposes we specify.
       </P>
 
       <H2>4. Cross-Border Data Transfer</H2>
@@ -77,7 +66,7 @@ export default function PrivacyPolicyPage() {
 
       <H2>8. Cookies</H2>
       <P>
-        We use essential and analytics cookies — full details are in our <a href="/cookies-policy" className="font-semibold text-brand-primary hover:underline">Cookies Policy</a>.
+        We use essential and analytics cookies — full details are in our <Link href="/cookies-policy" className="font-semibold text-brand-primary hover:underline">Cookies Policy</Link>.
       </P>
 
       <H2>9. Updates to This Policy</H2>

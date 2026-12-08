@@ -54,7 +54,7 @@ export default function EnglishRootLayout({ children }: Readonly<{ children: Rea
         </Suspense>
         <div id="page-content" tabIndex={-1} className="pt-[72px]">{children}</div>
         <ConditionalFooter />
-        <Toaster position="top-center" richColors dir="rtl" />
+        <Toaster position="top-center" richColors dir="ltr" />
         <GtmScript />
       </body>
     </html>

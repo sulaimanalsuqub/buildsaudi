@@ -5,7 +5,7 @@ export const metadata = pageMetadata({
   lang: "en",
   path: "/carriers/register",
   title: "Register as a Carrier with Build",
-  description: "Register your company to transport building materials with Build. Add your services, coverage areas and required documents, then submit your application for review.",
+  description: "Contact the Build logistics team about transporting project materials in Saudi Arabia. Carrier onboarding is handled directly by the team.",
   keywords: ["carrier registration Saudi Arabia", "freight partner construction materials", "logistics partner Build"],
 });
 

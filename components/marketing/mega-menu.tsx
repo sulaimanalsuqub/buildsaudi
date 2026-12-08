@@ -1,15 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { LazyMotion, m, useReducedMotion } from 'framer-motion';
-
-const loadMenuMotion = () => import('@/lib/menu-motion').then(module => module.default);
 import { ChevronDown, Menu, X, ArrowUpRight } from 'lucide-react';
 import { getMarketing } from '@/lib/dictionaries/marketing';
 
 export function MegaMenu({ isRtl = false }: { isRtl?: boolean }) {
   const [open, setOpen] = useState(false);
-  const reducedMotion = useReducedMotion();
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const t = getMarketing(isRtl);
@@ -20,8 +16,43 @@ export function MegaMenu({ isRtl = false }: { isRtl?: boolean }) {
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, [open]);
-  return <div ref={root} className="mega-root" onKeyDown={e => { if (e.key === 'Escape') { setOpen(false); trigger.current?.focus(); } }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-    <button ref={trigger} className="mega-trigger" aria-expanded={open} aria-controls="materials-menu" onClick={() => setOpen(!open)}><span className="desktop-menu-label">{t.materials}</span><span className="mobile-menu-label">{open ? <X size={21} /> : <Menu size={21} />}<span className="sr-only">{open ? t.close : t.menu}</span></span><ChevronDown size={15} className="desktop-menu-label" /></button>
-    {open && <LazyMotion features={loadMenuMotion}><m.div className="mega-panel" id="materials-menu" initial={{ y: reducedMotion ? 0 : -6 }} animate={{ y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.18 }}><div><strong>{t.materials}</strong><div className="mega-categories">{t.categories.map(category => <Link prefetch={false} key={category.id} href={`${home}#category-${category.id}`} onClick={() => setOpen(false)}><span>{category.name}<small>{category.products}</small></span><ArrowUpRight size={16} aria-hidden="true" /></Link>)}</div></div><div className="mega-aside"><Link prefetch={false} href={`${home}#how-it-works`} onClick={() => setOpen(false)}>{t.how}</Link><Link prefetch={false} href={`${isRtl ? "/ar" : ""}/about`} onClick={() => setOpen(false)}>{isRtl ? "عن بيلد" : "About Build"}</Link><Link prefetch={false} href={`${isRtl ? '/ar' : ''}/track-request`} onClick={() => setOpen(false)}>{t.track}</Link><Link prefetch={false} href={`${isRtl ? '/ar' : ''}/register`} onClick={() => setOpen(false)}>{t.features[3].link}</Link></div></m.div></LazyMotion>}
-  </div>;
+  const base = isRtl ? '/ar' : '';
+  return (
+    <div ref={root} className={isRtl ? "mega-root header-mobile-only" : "mega-root"}
+      onKeyDown={(event) => { if (event.key === 'Escape') { setOpen(false); trigger.current?.focus(); } }}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
+    >
+      <button ref={trigger} className="mega-trigger" aria-expanded={open} aria-controls="header-menu" onClick={() => setOpen(!open)}>
+        {!isRtl && <span className="desktop-menu-label">{t.materials}</span>}
+        <span className="mobile-menu-label">
+          {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+          <span className="sr-only">{open ? t.close : t.menu}</span>
+        </span>
+        {!isRtl && <ChevronDown size={15} className="desktop-menu-label" aria-hidden="true" />}
+      </button>
+      {open && (
+        <div className="mega-panel" id="header-menu">
+          {!isRtl && (
+            <div>
+              <strong>{t.materials}</strong>
+              <div className="mega-categories">
+                {t.categories.map((category) => (
+                  <Link prefetch={false} key={category.id} href={`${home}#category-${category.id}`} onClick={() => setOpen(false)}>
+                    <span>{category.name}<small>{category.products}</small></span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="mega-aside">
+            <Link prefetch={false} href={`${home}#how-it-works`} onClick={() => setOpen(false)}>{t.how}</Link>
+            <Link prefetch={false} href={`${base}/about`} onClick={() => setOpen(false)}>{isRtl ? "عن بيلد" : "About Build"}</Link>
+            <Link prefetch={false} href={`${base}/track-request`} onClick={() => setOpen(false)}>{t.track}</Link>
+            <Link prefetch={false} href={`${base}/register`} onClick={() => setOpen(false)}>{t.features[3].link}</Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

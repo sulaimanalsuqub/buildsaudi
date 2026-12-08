@@ -1,5 +1,4 @@
-import { LegalPageContent } from "@/components/sections/legal-page-content";
-import { WarrantySeal } from "@/components/ui/warranty-seal";
+import { LegalPageContent, H2, P, Ol, Ul } from "@/components/sections/legal-page-content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -9,33 +8,11 @@ export const metadata = pageMetadata({
   description: "Warranty duration and scope vary by product type, brand, and warranty provider — manufacturer, agent, or supplier. Learn the terms and how to file a claim.",
 });
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="type-section-title !mt-10 text-brand-dark first:!mt-0">{children}</h2>;
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="type-body text-brand-dark/80">{children}</p>;
-}
-
-function Ol({ children }: { children: React.ReactNode }) {
-  return <ol className="list-decimal space-y-2 pl-5 type-body text-brand-dark/80">{children}</ol>;
-}
-
-function Ul({ children }: { children: React.ReactNode }) {
-  return <ul className="list-disc space-y-2 pl-5 type-body text-brand-dark/80">{children}</ul>;
-}
-
 export default function WarrantyPage() {
   return (
-    <LegalPageContent title="Warranty Policy" badge="Warranty">
-      <div className="flex flex-col items-center gap-3 py-2 text-center">
-        <WarrantySeal className="h-20 w-auto" />
-        <p className="type-micro font-semibold text-brand-primary">Authentic products, backed warranty</p>
-      </div>
-
-      <P>
-        Build is committed to supplying authentic, reliable products from approved suppliers, manufacturers, and agents, or from trusted sourcing channels. Warranty duration and scope vary depending on the product type, brand, and the party providing the warranty.
-      </P>
+    <LegalPageContent current="warranty" title="Warranty Policy">
+      <H2>Before you approve an item</H2>
+      <P>Check who provides the warranty, how long it lasts and what it covers. Ask Build to confirm any missing details for the quoted model. Keep the invoice and warranty document for a claim.</P>
 
       <H2>1. Product Warranty</H2>
       <Ol>

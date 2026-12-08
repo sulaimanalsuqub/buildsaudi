@@ -10,7 +10,7 @@ The homepage now explains the supply journey through a phone conversation, exist
 Shared navigation is fixed and includes a keyboard-accessible mega menu, route-preserving language switch, quote action and tracking. Existing footer links, social accounts, contact details and warranty badge remain. Quote, tracking and registration inherit the same fonts, accessible controls, palette and footer. Existing form payloads, validation, backend/API logic, env files, analytics IDs and OpenGraph route are unchanged.
 
 ## Design system and components
-Deep green `#003932`, lime `#C5D92D`, warm neutral `#F4F3EB`; muted text `#536760`. CSS variables feed Tailwind brand colors. Controls use 12px corners, surfaces 16px, with restrained offset shadows. IBM Plex Sans Arabic and IBM Plex Sans load through next/font. Arabic uses logical spacing and mirrored directional icons. Western digits remain in demonstrations.
+Deep green `#003932`, mint `#00D596`, warm neutral `#F4F3EB`; muted text `#536760`. CSS variables feed Tailwind brand colors. Controls use 12px corners, surfaces 16px, with restrained offset shadows. IBM Plex Sans Arabic and IBM Plex Sans load through next/font. Arabic uses logical spacing and mirrored directional icons. Western digits remain in demonstrations.
 
 Reusable components: Hero, PhoneMockup, UiMockup, StepCard, CategoryCard, BrandMarquee, FeatureShowcase, Comparison, TrustSection, Testimonials, Faq, CtaBand, MegaMenu and ActionLink. New original copy is in `lib/dictionaries/marketing.ts`; extracted existing form/footer copy is in `lib/dictionaries/interface.ts`.
 

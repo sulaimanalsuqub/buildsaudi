@@ -1,5 +1,4 @@
-import { LegalPageContent } from "@/components/sections/legal-page-content";
-import { WarrantySeal } from "@/components/ui/warranty-seal";
+import { LegalPageContent, H2, P, Ol, Ul } from "@/components/sections/legal-page-content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -9,35 +8,16 @@ export const metadata = pageMetadata({
   description: "تختلف مدة ونطاق الضمان بحسب نوع المنتج والعلامة التجارية والجهة المقدمة للضمان — مصنّع أو وكيل أو مورد. تعرف على شروط الضمان وكيفية تقديم طلب.",
 });
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="type-section-title !mt-10 text-brand-dark first:!mt-0">{children}</h2>;
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="type-body text-brand-dark/80">{children}</p>;
-}
-
-function Ol({ children }: { children: React.ReactNode }) {
-  return <ol className="list-decimal space-y-2 pr-5 type-body text-brand-dark/80">{children}</ol>;
-}
-
-function Ul({ children }: { children: React.ReactNode }) {
-  return <ul className="list-disc space-y-2 pr-5 type-body text-brand-dark/80">{children}</ul>;
-}
-
 export default function ArabicWarrantyPage() {
   return (
-    <LegalPageContent title="سياسة الضمان" badge="الضمان" isRtl>
-      <div className="flex flex-col items-center gap-3 py-2 text-center">
-        <WarrantySeal className="h-20 w-auto" />
-        <p className="type-micro font-semibold text-brand-primary">منتجات أصلية، ضمان موثّق</p>
+    <LegalPageContent current="warranty" title="سياسة الضمان" isRtl>
+      <div className="border-s-4 border-brand-accent ps-5">
+        <h2 className="type-section-title">قبل اعتماد الصنف</h2>
+        <P>راجع اسم جهة الضمان ومدته وما تغطّيه الوثيقة. إذا كانت إحدى التفاصيل غير واضحة، أرسل لنا اسم الصنف أو موديله قبل الشراء. واحتفظ بالفاتورة ووثيقة الضمان للرجوع لهما عند الحاجة.</P>
+        <a href="#claim" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">تقديم طلب ضمان</a>
       </div>
 
-      <P>
-        تحرص بيلد على توريد منتجات أصلية وموثوقة من موردين ومصنعين ووكلاء معتمدين أو مصادر توريد موثوقة، وتختلف مدة ونطاق الضمان بحسب نوع المنتج والعلامة التجارية والجهة المقدمة للضمان.
-      </P>
-
-      <H2>1. ضمان المنتجات</H2>
+      <H2>من يقدّم الضمان ومتى يبدأ؟</H2>
       <Ol>
         <li>تخضع المنتجات المباعة عبر بيلد لضمان المصنع أو الوكيل أو المورد بحسب ما هو موضح في صفحة المنتج أو فاتورة الشراء أو وثيقة الضمان المرفقة معه.</li>
         <li>تختلف مدة الضمان من منتج إلى آخر، وتظهر مدة الضمان وجهته – متى كانت متوفرة – ضمن بيانات المنتج قبل إتمام الشراء.</li>
@@ -48,7 +28,7 @@ export default function ArabicWarrantyPage() {
         <li>لا تقدم بيلد ضمانًا إضافيًا مستقلًا على المنتج إلا إذا تم النص صراحة في صفحة المنتج على عبارة «ضمان بيلد» وبيان مدته وشروطه.</li>
       </Ol>
 
-      <H2>2. ماذا يشمل الضمان؟</H2>
+      <H2>ماذا يشمل الضمان؟</H2>
       <P>
         يشمل الضمان عيوب التصنيع أو الخلل المشمول بضمان المصنع أو الوكيل أو المورد، وفق شروط كل منتج.
       </P>
@@ -62,7 +42,7 @@ export default function ArabicWarrantyPage() {
         <li>الظروف التشغيلية أو الكهربائية أو البيئية المخالفة لمواصفات المنتج.</li>
       </Ul>
 
-      <H2>3. المنتجات التي تتطلب تركيبًا</H2>
+      <H2>المنتجات التي تتطلب تركيبًا</H2>
       <P>
         بعض المنتجات قد يشترط المصنع أو الوكيل تركيبها بواسطة فني أو جهة معتمدة لاستمرار الضمان.
       </P>
@@ -70,7 +50,7 @@ export default function ArabicWarrantyPage() {
         وتظهر هذه المتطلبات ضمن بيانات المنتج متى كانت متوفرة، ويتحمل العميل مسؤولية الالتزام بتعليمات التركيب والتشغيل الخاصة بالمنتج.
       </P>
 
-      <H2>4. تقديم طلب الضمان</H2>
+      <h2 id="claim" className="type-section-title scroll-mt-28">كيف أرفع طلب ضمان؟</h2>
       <P>عند وجود عيب أو عطل مشمول بالضمان، يمكن للعميل التواصل مع بيلد وتزويدنا بـ:</P>
       <Ul>
         <li>رقم الطلب أو الفاتورة.</li>
@@ -81,7 +61,11 @@ export default function ArabicWarrantyPage() {
       </Ul>
       <P>بعد استلام الطلب، يتم تحديد جهة الضمان المختصة وإبلاغ العميل بالإجراء المناسب.</P>
 
-      <H2>5. دور بيلد في الضمان</H2>
+      <div className="flex flex-wrap items-center gap-5">
+        <a className="build-button" href={`https://wa.me/966553771777?text=${encodeURIComponent("السلام عليكم، أحتاج مساعدة في ضمان منتج من بيلد")}`}>تواصل مع فريق الضمان عبر واتساب</a>
+        <a className="underline underline-offset-4" href="mailto:cs@build.sa"><bdi>cs@build.sa</bdi></a>
+      </div>
+      <H2>كيف يتابع بيلد طلبك؟</H2>
       <P>
         تعمل بيلد على تسهيل إجراءات الضمان ومتابعة الطلب مع المورد أو المصنع أو الوكيل عند الحاجة.
       </P>
@@ -89,7 +73,7 @@ export default function ArabicWarrantyPage() {
         وفي الحالات التي تتولى فيها جهة أخرى تنفيذ الضمان، لا يعني ذلك تخلي بيلد عن متابعة العميل أو عن أي التزامات نظامية تقع عليها بصفتها بائعًا أو موردًا.
       </P>
 
-      <H2>6. اختلاف شروط الضمان</H2>
+      <H2>اختلاف شروط الضمان</H2>
       <P>
         نظرًا لتنوع المنتجات والعلامات التجارية، قد توجد شروط خاصة لبعض المنتجات تتعلق بمدة الضمان أو الصيانة أو التركيب أو قطع الغيار.
       </P>
@@ -97,12 +81,12 @@ export default function ArabicWarrantyPage() {
         وفي حال وجود شروط خاصة بمنتج معين، يتم تطبيق الشروط الموضحة في صفحة المنتج أو بطاقة الضمان أو وثائق المصنع، بما لا يتعارض مع الأنظمة واللوائح المعمول بها في المملكة العربية السعودية.
       </P>
 
-      <H2>7. الحقوق النظامية</H2>
+      <H2>الحقوق النظامية</H2>
       <P>
         لا تؤثر هذه السياسة على أي حقوق مقررة للمستهلك بموجب الأنظمة واللوائح المعمول بها في المملكة العربية السعودية.
       </P>
       <P>
-        وزارة التجارة تشترط أن تكون سياسات الضمان واضحة للمستهلك، وأن توضح مسؤولية الجهة المقدمة للضمان ودور الموزع، كما تؤكد على التزامات الضمان والصيانة وقطع الغيار بحسب نوع السلعة والجهة المسؤولة عنها.
+        <a className="underline underline-offset-4" href="https://mc.gov.sa/ar/guides/CustomerGuide/pages/default.aspx">دليل حقوق وواجبات المستهلك من وزارة التجارة</a>
       </P>
     </LegalPageContent>
   );
