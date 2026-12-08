@@ -7,6 +7,7 @@ import { ErpnextVendorError } from "@/lib/erpnext-vendor-registration";
 import { MAX_VENDOR_FILE_BYTES, validateVendorFileMetadata } from "@/lib/vendor-file-policy";
 import { VendorRegistrationError } from "@/lib/vendor-registration";
 import { sendVendorRegistrationFileBackupEmail } from "@/lib/email";
+import { sendVendorFileToLeadBuild } from "@/lib/lead-build";
 import { checkRateLimit, getClientIdentifier, rateLimitError } from "@/lib/rate-limit";
 export const maxDuration = 60;
 export async function POST(req: NextRequest) {
@@ -28,6 +29,9 @@ export async function POST(req: NextRequest) {
       if (!item) return NextResponse.json({ error: "هذا الملف غير مشمول بطلب التسجيل." }, { status: 403 });
       await validateVendorFileContent(item, buffer);
       await sendVendorRegistrationFileBackupEmail({ reference: authorization.reference, fileName: file.name, fileBuffer: buffer, contentType: file.type });
+      await sendVendorFileToLeadBuild(authorization.reference, file.name, file.type, buffer).catch((error) =>
+        console.error("[vendors/registration-files] lead-build file sync failed (non-blocking):", error instanceof Error ? error.message : error),
+      );
       return NextResponse.json({ ok: true, documentId: `${authorization.reference}:${file.name}` });
     }
     if (isErpnextConfigured()) {

@@ -8,6 +8,7 @@ import { sendVendorRegistrationBackupEmail, sendVendorRegistrationConfirmation }
 import { MAX_VENDOR_FILES, validateVendorFileMetadata } from "@/lib/vendor-file-policy";
 import { createWafeqSupplierContact, isWafeqConfigured } from "@/lib/wafeq";
 import { createTempVendorFilesToken } from "@/lib/vendor-registration-files";
+import { sendVendorApplicationToLeadBuild } from "@/lib/lead-build";
 
 export const maxDuration = 120;
 
@@ -131,6 +132,30 @@ export async function POST(req: NextRequest) {
     // هذا البريد هو السجل الوحيد للطلب الآن — فشله يعني فشل التسجيل فعلياً، لازم يُعاد المحاولة.
     console.error("[vendors/register] backup email failed:", error instanceof Error ? error.message : error);
     return NextResponse.json({ error: "تعذر حفظ الطلب حالياً. حاول مرة أخرى بعد قليل." }, { status: 503 });
+  }
+
+  // الطلب يوصل لوحة lead-build (#vendor-applications) للاعتماد أو الرفض — best effort، البريد الاحتياطي أعلاه هو شبكة الأمان.
+  try {
+    await sendVendorApplicationToLeadBuild({
+      reference,
+      establishment_name: vendor.establishment_name,
+      country: countryDisplay,
+      supplier_type: vendor.supplier_type,
+      business_type: vendor.business_type,
+      contact_name: vendor.contact_name,
+      job_title: vendor.job_title,
+      email: vendor.email,
+      phone: vendor.phone,
+      category_names: vendor.category_names,
+      other_category_suggestion: vendor.other_category_suggestion,
+      brands: vendor.brands,
+      short_description: vendor.short_description,
+      website: vendor.website,
+      preferred_language: vendor.preferred_language,
+      files: vendor.files,
+    });
+  } catch (error) {
+    console.error("[vendors/register] lead-build sync failed (non-blocking):", error instanceof Error ? error.message : error);
   }
 
   try {
