@@ -166,10 +166,8 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
         <div className="ds-container">
           <div className="home-head home-head--split">
             <div>
-              <span className="ds-eyebrow">{t.materials}</span>
               <h2 id="materials-title" className="ds-h2">{t.catalogTitle}</h2>
             </div>
-            <p className="ds-body ds-muted">{ar ? "اختر فئة لطلب تسعيرها على واتساب." : "Choose a category to request pricing."}</p>
           </div>
           <ul className="home-cats">
             {t.categories.map((c) => {
