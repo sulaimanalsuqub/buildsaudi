@@ -86,11 +86,6 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
               <br />
               <span className="home-hero__accent">{ar ? "لموقع مشروعك" : "for your project site"}</span>
             </h1>
-            <p className="ds-body-lg ds-muted home-hero__lead">
-              {ar
-                ? "أرسل جدول كميات مشروعك إلى بيلد. نراجع المواصفات والتوفّر مع المورّدين، ونقدّم لك عرضًا للمراجعة، ثم ننسّق التسليم إلى موقعك في السعودية بعد الاعتماد."
-                : "Send Build your project’s bill of quantities. We check specifications and availability with suppliers, prepare a quote for your review and coordinate delivery to your Saudi project site once you approve."}
-            </p>
             <div className="ds-actions home-hero__actions">
               <a className="ds-btn ds-btn--primary" href={quoteHref} {...ext}>
                 <span>{ar ? "اطلب عرض سعر على واتساب" : t.quote}</span>

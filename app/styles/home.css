@@ -31,7 +31,6 @@
 .home-hero__copy .ds-eyebrow { margin-block-end: var(--ds-space-3); padding: 6px 14px; border-radius: 999px; background: var(--ds-white); box-shadow: inset 0 0 0 1px var(--ds-warm-200); }
 .home-hero .ds-display { font-size: clamp(40px, 7vw, 84px); line-height: 1.12; }
 .home-hero__accent { color: var(--ds-green-600); }
-.home-hero__lead { margin-block-start: var(--ds-space-3); max-inline-size: 60ch; }
 .home-hero__actions { justify-content: center; }
 
 /* Journey stage */
