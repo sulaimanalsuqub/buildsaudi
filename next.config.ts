@@ -32,6 +32,12 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/quotes/register": ["./node_modules/@napi-rs/canvas*/**/*"],
   },
+  async redirects() {
+    return [
+      { source: "/carriers/:path*", destination: "/", permanent: true },
+      { source: "/ar/carriers/:path*", destination: "/ar", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -42,7 +42,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...pair("/warranty", "/ar/warranty", 0.6, "monthly"),
     { url: `${BASE}/get-quote`, priority: 0.9, changeFrequency: "weekly" },
     ...pair("/register", "/ar/register", 0.7, "monthly"),
-    ...pair("/carriers/register", "/ar/carriers/register", 0.7, "monthly"),
     ...pair("/privacy-policy", "/ar/privacy-policy", 0.3, "yearly"),
     ...pair("/terms-conditions", "/ar/terms-conditions", 0.3, "yearly"),
     ...pair("/cookies-policy", "/ar/cookies-policy", 0.3, "yearly"),

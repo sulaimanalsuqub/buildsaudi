@@ -944,6 +944,12 @@ html[lang="ar"] .project-home .hero-copy h1 { max-width: 16ch; letter-spacing: 0
 .footer-social a { width: 44px; justify-content: center; }
 .site-footer a:hover { color: var(--color-accent); text-decoration: underline; }
 .site-footer a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.site-footer--simple { padding-top: clamp(2rem, 4vw, 3rem); }
+.footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.footer-logo img { width: clamp(6.5rem, 10vw, 8.5rem); height: auto; filter: brightness(0) invert(1); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 1.25rem; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-footer--simple .footer-base { margin-top: 1.25rem; padding-inline-end: 3.5rem; }
 @media (max-width: 767px) {
   .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
   .footer-brand { grid-column: 1 / -1; border-bottom: 1px solid #557971; padding-bottom: 1rem; }

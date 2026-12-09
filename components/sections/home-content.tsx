@@ -65,7 +65,6 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
       <section className="ds-section ds-blueprint home-hero" data-surface="cream" id="for-projects" aria-labelledby="home-title">
         <div className="ds-container">
           <div className="home-hero__copy">
-            <span className="ds-eyebrow">{t.audience}</span>
             <h1 id="home-title" className="ds-display">
               {ar ? "مواد التأسيس والتشطيب" : "Building materials and finishes"}
               <br />
@@ -84,11 +83,6 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
 
           {/* Journey stage: BOQ → quote → delivery. Illustrative, no prices or dates. */}
           <div className="home-stage" role="img" aria-label={ar ? "مثال توضيحي: جدول كميات، ثم عرض سعر جاهز للمراجعة، ثم تنسيق التوريد إلى الموقع" : "Illustration: a bill of quantities, then a quote ready for review, then delivery coordination to site"}>
-            <ul className="home-stage__chips" aria-hidden="true">
-              {t.benefits.map((b) => (
-                <li key={b}><IconCheck size={16} />{b}</li>
-              ))}
-            </ul>
             <div className="home-stage__track" aria-hidden="true">
               <div className="stage-card stage-card--boq">
                 <div className="stage-card__head">
@@ -168,7 +162,6 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
                     <span className="home-cat__icon"><Glyph size={28} /></span>
                     <span className="home-cat__name">{c.name}</span>
                     <span className="home-cat__products">{c.products}</span>
-                    <span className="home-cat__go"><IconArrow size={18} /></span>
                   </a>
                 </li>
               );

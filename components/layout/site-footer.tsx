@@ -4,9 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Instagram, Linkedin, Mail, MessageCircle, X as XIcon } from "lucide-react";
 
-
-
-
 const SUPPORT_EMAIL = "cs@build.sa";
 const SUPPORT_PHONE_DISPLAY = "0510190979";
 const SUPPORT_WHATSAPP_HREF = "https://wa.me/966510190979";
@@ -40,43 +37,34 @@ type SiteFooterProps = {
 };
 
 export function SiteFooter({ isRtl = false }: SiteFooterProps) {
-  const legalBase = isRtl ? "/ar" : "";
+  const base = isRtl ? "/ar" : "";
   const year = new Date().getFullYear();
-  const services = [
-    { href: `${legalBase}/get-quote`, label: isRtl ? "اطلب عرض سعر" : "Request a quote" },
-    { href: `${legalBase}/track-request`, label: isRtl ? "تتبّع طلبك" : "Track your request" },
-    { href: `${legalBase}/register`, label: isRtl ? "انضم كمورّد" : "Become a supplier" },
-    { href: `${legalBase}/carriers/register`, label: isRtl ? "التعاون مع شركات النقل" : "Carrier enquiries" },
-    { href: `${legalBase}/#how-it-works`, label: isRtl ? "آلية التوريد" : "How to order" },
-  ];
-  const policies = [
-    { href: `${legalBase}/about`, label: interfaceCopy(isRtl, "site_footer_001") },
-    { href: `${legalBase}/warranty`, label: interfaceCopy(isRtl, "site_footer_005") },
-    { href: `${legalBase}/privacy-policy`, label: interfaceCopy(isRtl, "site_footer_006") },
-    { href: `${legalBase}/terms-conditions`, label: interfaceCopy(isRtl, "site_footer_007") },
-    { href: `${legalBase}/cookies-policy`, label: interfaceCopy(isRtl, "site_footer_008") },
+  const links = [
+    { href: `${base}/get-quote`, label: isRtl ? "اطلب عرض سعر" : "Request a quote" },
+    { href: `${base}/track-request`, label: isRtl ? "تتبّع طلبك" : "Track request" },
+    { href: `${base}/register`, label: isRtl ? "انضم كمورّد" : "Become a supplier" },
+    { href: `${base}/warranty`, label: interfaceCopy(isRtl, "site_footer_005") },
+    { href: `${base}/privacy-policy`, label: interfaceCopy(isRtl, "site_footer_006") },
+    { href: `${base}/terms-conditions`, label: interfaceCopy(isRtl, "site_footer_007") },
   ];
 
   return (
-    <footer className="site-footer" dir={isRtl ? "rtl" : "ltr"}>
+    <footer className="site-footer site-footer--simple" dir={isRtl ? "rtl" : "ltr"}>
       <div className="marketing-container">
-        <div className="footer-main">
-          <div className="footer-brand">
-            <Link href={legalBase || "/"} aria-label={interfaceCopy(isRtl, "site_footer_009")}>
-              <Image src={isRtl ? "/brand/logo-ar.svg" : "/brand/logo-en.svg"} alt={interfaceCopy(isRtl, "site_footer_010")} width={180} height={80} />
-            </Link>
-            <p>{isRtl ? "توريد مواد البناء والتشطيب للمشاريع في السعودية" : "Building materials and finishes for projects in Saudi Arabia"}</p>
-            <div className="footer-contact">
-              <a href={SUPPORT_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" />{isRtl ? "واتساب" : "WhatsApp"} <bdi>{SUPPORT_PHONE_DISPLAY}</bdi></a>
-              <a href={`mailto:${SUPPORT_EMAIL}`}><Mail size={18} aria-hidden="true" /><bdi>{SUPPORT_EMAIL}</bdi></a>
-            </div>
+        <div className="footer-row">
+          <Link href={base || "/"} aria-label={interfaceCopy(isRtl, "site_footer_009")} className="footer-logo">
+            <Image src={isRtl ? "/brand/logo-ar.svg" : "/brand/logo-en.svg"} alt={interfaceCopy(isRtl, "site_footer_010")} width={180} height={80} />
+          </Link>
+          <div className="footer-contact">
+            <a href={SUPPORT_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" /><bdi>{SUPPORT_PHONE_DISPLAY}</bdi></a>
+            <a href={`mailto:${SUPPORT_EMAIL}`}><Mail size={18} aria-hidden="true" /><bdi>{SUPPORT_EMAIL}</bdi></a>
           </div>
-          <FooterColumn title={isRtl ? "خدمات بيلد" : "Build services"} links={services} />
-          <FooterColumn title={isRtl ? "عن بيلد والسياسات" : "Company and policies"} links={policies} />
         </div>
+        <nav aria-label={isRtl ? "روابط الموقع" : "Site links"} className="footer-links">
+          {links.map(({ href, label }) => <Link prefetch={false} key={href} href={href}>{label}</Link>)}
+        </nav>
         <div className="footer-base">
-          <p>{isRtl ? `© ${year} بيلد · جميع الحقوق محفوظة` : `© ${year} Build · All rights reserved`}</p>
-          <a className="footer-return" href="#page-content">{isRtl ? "العودة للأعلى" : "Back to top"} ↑</a>
+          <p>{isRtl ? `© ${year} بيلد` : `© ${year} Build`}</p>
           <div className="footer-social">
             {SOCIAL_LINKS.map(({ href, label, Icon }) => (
               <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon className="h-5 w-5" /></a>
@@ -84,16 +72,6 @@ export function SiteFooter({ isRtl = false }: SiteFooterProps) {
           </div>
         </div>
       </div>
-
     </footer>
-  );
-}
-
-function FooterColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
-  return (
-    <nav aria-label={title} className="footer-nav">
-      <h2>{title}</h2>
-      {links.map(({ href, label }) => <Link prefetch={false} key={href} href={href}>{label}</Link>)}
-    </nav>
   );
 }

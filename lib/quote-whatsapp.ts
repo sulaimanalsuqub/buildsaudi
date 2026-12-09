@@ -1,14 +1,6 @@
 import { getMarketing } from "@/lib/dictionaries/marketing";
 
-export function quoteWhatsAppUrl(isRtl: boolean, category?: string) {
-  const copy = getMarketing(isRtl);
-  const trade = copy.categories.find((item) => item.id === category);
-  const message = trade
-    ? isRtl
-      ? `أرغب في تسعير مواد من فئة ${trade.name}.`
-      : `Hello Build, I need a quote for ${trade.name}.`
-    : copy.waMessage;
-
-  const details = isRtl ? "الصنف والمواصفة:\nالكمية والوحدة:\nموقع التسليم:" : "Item and specification:\nQuantity and unit:\nDelivery location:";
-  return `https://wa.me/966510190979?text=${encodeURIComponent(`${message}\n\n${details}`)}`;
+/** Every WhatsApp link opens with a plain greeting; the WhatsApp menu bot guides the customer from there. */
+export function quoteWhatsAppUrl(isRtl: boolean, _category?: string) {
+  return `https://wa.me/966510190979?text=${encodeURIComponent(getMarketing(isRtl).waMessage)}`;
 }
