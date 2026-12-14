@@ -1,5 +1,5 @@
-import { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/site";
+import type { MetadataRoute } from "next";
+import { siteConfig } from "../lib/site.ts";
 
 const BASE = siteConfig.url;
 
@@ -40,7 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...pair("/", "/ar", 1.0, "weekly"),
     ...pair("/about", "/ar/about", 0.7, "monthly"),
     ...pair("/warranty", "/ar/warranty", 0.6, "monthly"),
-    { url: `${BASE}/get-quote`, priority: 0.9, changeFrequency: "weekly" },
+    ...pair("/get-quote", "/ar/get-quote", 0.9, "weekly"),
     ...pair("/register", "/ar/register", 0.7, "monthly"),
     ...pair("/privacy-policy", "/ar/privacy-policy", 0.3, "yearly"),
     ...pair("/terms-conditions", "/ar/terms-conditions", 0.3, "yearly"),
