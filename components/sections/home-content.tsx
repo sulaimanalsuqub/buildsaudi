@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, FileUp, PackageCheck, ShieldCheck, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, FileUp, PackageCheck, ShieldCheck, MessageCircle, ArrowRight, Layers, ClipboardList, Truck } from 'lucide-react';
 import { getMarketing } from '@/lib/dictionaries/marketing';
 import { BrandMarquee } from './brand-marquee';
 import { categoryIcons, Faq, CtaBand } from '@/components/marketing/sections';
@@ -13,8 +13,28 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
       <section className="materials-hero" id="for-projects">
         <div className="marketing-container">
           <div className="materials-intro">
-            <h1>{isRtl ? 'احتياجات مشروعك،' : 'Your project materials,'}<br /><span>{isRtl ? 'من هنا لموقعك.' : 'from here to your location.'}</span></h1>
-            <p>{t.projectLead}</p>
+            <p className="!mb-4 !text-sm font-semibold tracking-wide">{isRtl ? 'توريد مواد البناء للمشاريع' : 'Construction procurement for projects'}</p>
+            <h1>{isRtl ? 'كل ما يحتاجه مشروعك.' : 'Everything your project needs.'}<br /><span>{isRtl ? 'من مصدر واحد.' : 'From one source.'}</span></h1>
+            <p>{isRtl ? 'أرسل جدول الكميات، واحصل على عرض توريد يجمع احتياجات مشروعك من الموردين إلى موقع العمل.' : 'Send your bill of quantities and get a consolidated supply quotation, from suppliers to your project site.'}</p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link href={`${base}/get-quote`} prefetch={false} className="inline-flex min-h-12 items-center gap-3 rounded-full bg-neutral-900 px-7 py-3 font-semibold !text-white transition hover:bg-neutral-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                {t.quote}<ArrowUpRight size={20} className="direction-icon" aria-hidden="true" />
+              </Link>
+              <a href="#how-it-works" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-current px-6 py-3 font-semibold">{t.how}<ArrowRight size={18} className="direction-icon" aria-hidden="true" /></a>
+            </div>
+          </div>
+          <div className="mx-auto mb-10 grid max-w-5xl grid-cols-1 gap-3 sm:grid-cols-3" aria-label={isRtl ? 'مزايا التوريد' : 'Procurement benefits'}>
+            {[
+              { Icon: Layers, title: isRtl ? 'مصدر واحد للمواد' : 'One sourcing partner', body: isRtl ? 'احتياجات متعددة عبر جهة توريد واحدة.' : 'Multiple material needs through one sourcing partner.' },
+              { Icon: ClipboardList, title: isRtl ? 'عرض توريد واضح' : 'Clear supply quotation', body: isRtl ? 'راجع تفاصيل المواد والأسعار قبل الاعتماد.' : 'Review material details and pricing before approval.' },
+              { Icon: Truck, title: isRtl ? 'إلى موقع المشروع' : 'To your project site', body: isRtl ? 'تنسيق التوريد والتوصيل حسب متطلبات المشروع.' : 'Supply and delivery coordinated around project requirements.' },
+            ].map(({ Icon, title, body }) => (
+              <div key={title} className="rounded-2xl border border-current/10 bg-white/5 p-5">
+                <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
+                <h2 className="mt-4 text-lg font-semibold">{title}</h2>
+                <p className="mt-2 text-sm leading-relaxed opacity-75">{body}</p>
+              </div>
+            ))}
           </div>
           <div id="catalog" className="materials-catalog" aria-labelledby="materials-title">
             <div className="materials-catalog-heading"><h2 id="materials-title">{t.catalogTitle}</h2><a href="#how-it-works">{t.how}<ArrowUpRight size={16} className="direction-icon" aria-hidden="true" /></a></div>
