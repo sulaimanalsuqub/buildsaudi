@@ -95,10 +95,7 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
         className="bf-wrap bf-catalog"
         aria-labelledby="materials-title"
       >
-        <div className="bf-heading">
-          <h2 id="materials-title">{t.catalogTitle}</h2>
-          {action(whatsapp, t.whatsapp)}
-        </div>
+        <h2 id="materials-title">{t.catalogTitle}</h2>
         <div className="bf-products">
           {trades.map((c) => {
             const whatsappQuote = isRtl && c.id !== "fire";
@@ -122,7 +119,9 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
                 <Arrow aria-hidden />
                 <p>{c.products}</p>
                 <span className="sr-only">
-                  {whatsappQuote ? t.whatsapp : t.categoryQuote}
+                  {whatsappQuote
+                    ? "يفتح واتساب في نافذة جديدة"
+                    : t.categoryQuote}
                 </span>
               </a>
             );

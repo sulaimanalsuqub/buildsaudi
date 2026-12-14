@@ -250,17 +250,6 @@ main.bf {
     flex-direction: column;
     gap: 14px;
   }
-  .bf-catalog .bf-heading {
-    display: contents;
-  }
-  .bf-catalog {
-    display: flex;
-    flex-direction: column;
-  }
-  .bf-catalog .bf-heading .bf-link {
-    order: 3;
-    margin-top: 32px;
-  }
   .bf-products {
     grid-template-columns: 1fr;
     gap: 0;
