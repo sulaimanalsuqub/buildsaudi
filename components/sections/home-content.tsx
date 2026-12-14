@@ -156,7 +156,7 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
                   <a
                     id={`category-${c.id}`}
                     className="home-cat"
-                    href={ar ? quoteWhatsAppUrl(true, c.id) : `/get-quote?category=${c.id}`}
+                    href={ar ? quoteWhatsAppUrl(true) : `/get-quote?category=${c.id}`}
                     {...(ar ? { target: "_blank", rel: "noopener noreferrer", "aria-label": `اطلب تسعير ${c.name} على واتساب` } : {})}
                   >
                     <span className="home-cat__icon"><Glyph size={28} /></span>

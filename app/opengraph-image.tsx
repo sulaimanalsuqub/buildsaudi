@@ -1,62 +1,94 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Build | Construction Material Supply Saudi Arabia";
+export const alt = "بيلد | Build Saudi";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OgImage() {
+async function artwork(file: string, logo = false) {
+  const svg = await readFile(join(process.cwd(), "public", file), "utf8");
+  const source = logo
+    ? svg.replace(/#1d3f1f/gi, "#fff").replace(/#05b04c/gi, "#90ebcd")
+    : svg;
+  return (
+    "url(data:image/svg+xml;base64," +
+    Buffer.from(source).toString("base64") +
+    ")"
+  );
+}
+
+export default async function OgImage() {
+  const [site, ar, en] = await Promise.all([
+    artwork("flow/construction.svg"),
+    artwork("brand/logo-ar.svg", true),
+    artwork("brand/logo-en.svg", true),
+  ]);
   return new ImageResponse(
     (
       <div
         style={{
-          background: "linear-gradient(135deg, #F4F3EB 0%, #ffffff 100%)",
+          background: "#0c322c",
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
-          padding: "80px"
+          justifyContent: "space-between",
+          padding: "0 84px 0 32px",
         }}
       >
         <div
           style={{
-            fontSize: 64,
-            fontWeight: 700,
-            color: "#003932",
-            marginBottom: 20,
-            letterSpacing: "-2px"
+            width: 692,
+            height: 577,
+            backgroundImage: site,
+            backgroundSize: "100% 100%",
           }}
-        >
-          Build
-        </div>
+        />
         <div
           style={{
-            fontSize: 26,
-            color: "#003932",
-            opacity: 0.7,
-            textAlign: "center",
-            maxWidth: 800,
-            lineHeight: 1.5
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
           }}
         >
-          Construction Material Supply · Saudi Arabia
-        </div>
-        <div
-          style={{
-            marginTop: 40,
-            background: "#09B14B",
-            borderRadius: 50,
-            padding: "14px 40px",
-            fontSize: 20,
-            color: "#ffffff",
-            fontWeight: 600
-          }}
-        >
-          build.sa
+          <div
+            style={{
+              width: 310,
+              height: 108,
+              backgroundImage: ar,
+              backgroundSize: "100% 100%",
+            }}
+          />
+          <div
+            style={{
+              width: 310,
+              height: 1,
+              background: "#39665c",
+              margin: "28px 0",
+            }}
+          />
+          <div
+            style={{
+              width: 310,
+              height: 108,
+              backgroundImage: en,
+              backgroundSize: "100% 100%",
+            }}
+          />
+          <div
+            style={{
+              marginTop: 46,
+              fontSize: 36,
+              letterSpacing: "1px",
+              color: "#90ebcd",
+            }}
+          >
+            build.sa
+          </div>
         </div>
       </div>
     ),
-    { ...size }
+    size,
   );
 }

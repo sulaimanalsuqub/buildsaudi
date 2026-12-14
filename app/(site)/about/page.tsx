@@ -15,7 +15,7 @@ export default function AboutPage() {
       <H2>Project materials, from specification to site</H2>
       <P>Build supplies contractors and developers in Saudi Arabia. Send an item specification or a complete bill of quantities. We review availability with suppliers and arrange delivery once you approve the quotation.</P>
       <H2>What can I source?</H2>
-      <P>For first fix, we source plumbing, electrical and HVAC materials. For finishes, we supply sanitaryware, lighting, tiles and coatings to your project specifications.</P>
+      <P>We source pipes, fittings, valves, fire protection products, sanitaryware, electrical supplies and lighting to your project specifications, subject to availability.</P>
       <Link className="reference-link" href="/#catalog">Browse the materials directory</Link>
       <H2>Before you approve</H2>
       <P>Check the quantities, dimensions, brands and delivery terms against your project schedule. Flag any site access requirements before confirming your order.</P>

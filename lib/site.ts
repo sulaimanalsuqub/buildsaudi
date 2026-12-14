@@ -11,9 +11,9 @@ export const siteConfig = {
   nameAr: "بيلد",
   /** Positioning: supplier of materials & finishes — not a marketplace/platform */
   description:
-    "Build supplies building materials and finishes to contractors and developers across Saudi Arabia. Send your material list for a quote and site delivery.",
+    "Get a quote for plumbing, sanitaryware, electrical and fire protection supplies in Saudi Arabia. Send your material list, specifications and delivery location.",
   descriptionAr:
-    "اطلب عرض سعر لتوريد مواد السباكة والكهرباء والتكييف والتشطيب لمشروعك في السعودية. أرسل جدول الكميات أو حدّد الأصناف والمواصفات وموقع التسليم.",
+    "اطلب عرض سعر لتوريد مواد السباكة والكهرباء والأدوات الصحية ومكافحة الحريق لمشروعك في السعودية. أرسل جدول الكميات أو حدّد الأصناف والمواصفات وموقع التسليم.",
   url: appUrl,
   salesEmail: "sales@build.sa",
   keywords: [
@@ -23,7 +23,8 @@ export const siteConfig = {
     "finishing materials for developers",
     "building materials supply Riyadh",
     "building materials supply Jeddah",
-    "steel and cement supply Saudi Arabia",
+    "plumbing and sanitaryware supplier Saudi Arabia",
+    "electrical and fire protection supplies",
     "project site material delivery",
     "construction finishes supplier",
     "building materials wholesale contractors",
@@ -35,7 +36,8 @@ export const siteConfig = {
     "مواد تشطيب للمشاريع",
     "مورد مواد بناء الرياض",
     "مورد مواد بناء جدة",
-    "توريد حديد وإسمنت",
+    "توريد مواد السباكة والأدوات الصحية",
+    "توريد مواد الكهرباء ومكافحة الحريق",
     "توريد مواد التشطيب",
     "مورد مواد بناء للمطورين العقاريين",
     "توريد مواد البناء للمشاريع الإنشائية",

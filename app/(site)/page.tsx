@@ -1,4 +1,4 @@
-import { HomeContent } from "@/components/sections/home-content";
+import { HomeContent } from "@/components/sections/procurement-home";
 import { ServiceSchema } from "@/components/seo/schema-org";
 import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";

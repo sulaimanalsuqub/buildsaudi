@@ -1,32 +1,30 @@
 import localFont from "next/font/local";
 
-/** Body text, paragraphs and tables. Exposed as --font-body. */
 export const siteFont = localFont({
-  src: "../app/fonts/Vazirmatn.woff2",
-  weight: "100 900",
-  display: "swap",
+  src: [{ path: "../app/fonts/SUSE.ttf", weight: "100 800" }],
   variable: "--font-body",
-});
-
-/**
- * Headings, buttons and labels. One face (Bold 700, ~74KB) so the preload stays small;
- * 600 requests resolve to it. Covers Arabic and Latin. Exposed as --font-display.
- * Preloaded: the home hero heading is the LCP element.
- */
-export const displayFont = localFont({
-  src: [{ path: "../app/fonts/IBMPlexSansArabic-Bold.woff2", weight: "700", style: "normal" }],
   display: "swap",
-  variable: "--font-display",
-  fallback: ["system-ui", "Segoe UI", "Tahoma", "sans-serif"],
 });
-
+export const displayFont = localFont({
+  src: [
+    { path: "../app/fonts/GTAmericaArabic-Regular.ttf", weight: "400" },
+    { path: "../app/fonts/GTAmericaArabic-Medium.ttf", weight: "500" },
+  ],
+  variable: "--font-display",
+  display: "swap",
+  preload: false,
+});
 /**
  * Figures and measurements (mm, cm, pcs, SAR). Latin-1 subset only: digits and units.
  * Arabic unit words fall back to the body font. Exposed as --font-mono.
  */
 export const monoFont = localFont({
   src: [
-    { path: "../app/fonts/IBMPlexMono-Regular-Latin1.woff2", weight: "400", style: "normal" },
+    {
+      path: "../app/fonts/IBMPlexMono-Regular-Latin1.woff2",
+      weight: "400",
+      style: "normal",
+    },
   ],
   display: "swap",
   preload: false,

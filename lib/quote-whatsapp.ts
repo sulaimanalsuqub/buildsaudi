@@ -1,6 +1,6 @@
-import { getMarketing } from "@/lib/dictionaries/marketing";
+import { getMarketing } from "./dictionaries/marketing.ts";
 
-/** Every WhatsApp link opens with a plain greeting; the WhatsApp menu bot guides the customer from there. */
-export function quoteWhatsAppUrl(isRtl: boolean, _category?: string) {
+/** The bot expects the same greeting for every trade and asks for details in chat. */
+export function quoteWhatsAppUrl(isRtl: boolean) {
   return `https://wa.me/966510190979?text=${encodeURIComponent(getMarketing(isRtl).waMessage)}`;
 }

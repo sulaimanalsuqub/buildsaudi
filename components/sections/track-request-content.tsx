@@ -3,7 +3,7 @@ import { interfaceCopy, interfacePair } from "@/lib/dictionaries/interface";
 
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AlertCircle, Loader2, PackageSearch, Search } from "lucide-react";
 
 import { Container } from "@/components/ui/container";
@@ -43,7 +43,6 @@ const DECLINE_REASON_LABELS: Record<string, { ar: string; en: string }> = {
 };
 
 export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") || "";
 
@@ -94,6 +93,15 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
     };
   }, [token, isRtl, attempt]);
 
+  // Only the client-side lookup depends on the token. Keep Back and Forward
+  // in sync even when a visitor first arrives on a direct tracking link.
+  const changeReference = (reference: string) => {
+    const url = new URL(window.location.href);
+    if (reference) url.searchParams.set("token", reference);
+    else url.searchParams.delete("token");
+    window.history.pushState(null, "", url);
+  };
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const value = input.trim();
@@ -102,8 +110,7 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
       setAttempt(n => n + 1);
       return;
     }
-    const base = isRtl ? "/ar/track-request" : "/track-request";
-    router.push(`${base}?token=${encodeURIComponent(value)}`);
+    changeReference(value);
   };
 
   const statusLabel = data ? STATUS_LABELS[data.customerStatus] : null;
@@ -111,6 +118,9 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
   const reasonLabel = data?.declineReason ? DECLINE_REASON_LABELS[data.declineReason] : null;
 
   const showSearch = !loading && !data;
+  const requestDate = data?.requestDate && /^\d{4}-\d{2}-\d{2}$/.test(data.requestDate)
+    ? new Date(data.requestDate + "T00:00:00Z")
+    : null;
 
   return (
     <main className="build-tracking-page" id="main-content" dir={isRtl ? "rtl" : "ltr"}>
@@ -121,7 +131,7 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
               <h1 id="track-request-title" className={`text-3xl font-bold leading-tight tracking-tight text-brand-dark sm:text-4xl${isRtl ? "" : " md:text-5xl"}`}>
                 {interfaceCopy(isRtl, "track_request_content_003")}
               </h1>
-              <p className="mt-4 text-base leading-7 text-secondary">{isRtl ? "أدخل رقم التتبّع الوارد في تأكيد طلبك. إذا استلمت التأكيد بالبريد، ستجد الرقم والرابط في الرسالة." : "Enter the reference from your request confirmation. If you received a confirmation email, it includes the reference and tracking link."}</p>
+              <p className="mt-4 text-base leading-7 text-secondary">{isRtl ? "أدخل رقم الطلب الذي أرسلناه لك عبر واتساب أو البريد الإلكتروني. يبدأ الرقم بالحروف RFQ." : "Enter the reference starting with RFQ from your WhatsApp or email confirmation."}</p>
               <a className="service-link" href="mailto:cs@build.sa">{isRtl ? "لم أجد رقم طلبي" : "Help me find my reference"}</a>
               
             </div>
@@ -150,6 +160,16 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
                     <p className={`mt-2 text-xl font-bold leading-relaxed ${isDeclined ? "text-red-700" : "text-brand-dark"}`}>
                       {statusLabel ? (isRtl ? statusLabel.ar : statusLabel.en) : data.customerStatus}
                     </p>
+                    {requestDate && Number.isFinite(requestDate.getTime()) && (
+                      <p className="mt-3 text-sm text-secondary">
+                        {isRtl ? "تاريخ الطلب" : "Request date"}{" "}
+                        <time dateTime={data.requestDate}>
+                          {requestDate.toLocaleDateString(isRtl ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {
+                            day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+                          })}
+                        </time>
+                      </p>
+                    )}
                     {isDeclined && reasonLabel && (
                       <p className="mt-2 text-sm leading-7 text-red-700/90">{isRtl ? reasonLabel.ar : reasonLabel.en}</p>
                     )}
@@ -157,7 +177,7 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
 
                   <button
                     type="button"
-                    onClick={() => { setData(null); setError(""); setInput(""); router.push(isRtl ? "/ar/track-request" : "/track-request"); }}
+                    onClick={() => changeReference("")}
                     className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-dark underline decoration-brand-dark/35 underline-offset-4 transition hover:decoration-brand-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary"
                   >
                     {interfaceCopy(isRtl, "track_request_content_008")}
@@ -174,7 +194,9 @@ export function TrackRequestContent({ isRtl = false }: { isRtl?: boolean }) {
                       required
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      placeholder={isRtl ? undefined : interfaceCopy(false, "track_request_content_010")}
+                      placeholder="RFQ-YYYY-XXXX"
+                      autoCapitalize="characters"
+                      spellCheck={false}
                       dir="ltr"
                       aria-invalid={unknownReference}
                       aria-describedby={error ? "tracking-error" : undefined}

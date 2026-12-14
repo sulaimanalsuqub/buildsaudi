@@ -11,6 +11,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
 const originalFetch = globalThis.fetch;
 const originalEnv = { ...process.env };
 let writes = 0;
+let backup = "";
 let captchaValid = true;
 let mailFails = false;
 const payload = {
@@ -20,7 +21,9 @@ const payload = {
   preferred_language: "ar", privacy_accepted: true, terms_accepted: true, turnstile_token: "test-token",
 };
 beforeEach(() => {
-  writes = 0; captchaValid = true; mailFails = false;
+  writes = 0; backup = ""; captchaValid = true; mailFails = false;
+  delete process.env.LEAD_BUILD_VENDOR_SECRET;
+  process.env.LEAD_BUILD_URL = "https://orders.example.test";
   process.env.RESEND_API_KEY = "re_test";
   process.env.ADMIN_EMAIL = "intake@example.test";
   process.env.UPLOAD_TOKEN_SECRET = "test-signing-key";
@@ -35,6 +38,7 @@ beforeEach(() => {
     const mail = JSON.parse(String(init?.body));
     if ([mail.to].flat().includes("intake@example.test")) {
       assert.ok(mail.html.includes(payload.establishment_name));
+      backup = mail.html;
       writes++;
     }
     return Response.json({ id: "test-email" });
@@ -91,4 +95,27 @@ test("public categories endpoint serves the 8 static trade categories ", async (
   assert.equal(body.ok, true);
   assert.equal(body.categories.length, 8);
   assert.ok(body.categories.some((c: { id: string; nameEn: string }) => c.id === "السباكة وأنظمة الأنابيب" && c.nameEn === "Plumbing & Piping Systems"));
+});
+
+test("supplier backup and the signed dashboard application share one reference", async () => {
+  process.env.LEAD_BUILD_VENDOR_SECRET = "local-intake-secret";
+  const mailAndCaptcha = globalThis.fetch;
+  const applications: { reference: string; email: string; category_names: string[] }[] = [];
+  globalThis.fetch = async (url, init) => {
+    if (String(url) === "https://orders.example.test/webhooks/vendor-application") {
+      assert.ok(new Headers(init?.headers).get("X-Build-Signature"));
+      applications.push(JSON.parse(Buffer.from(init?.body as Uint8Array).toString()));
+      return Response.json({ ok: true });
+    }
+    return mailAndCaptcha(url, init);
+  };
+  const response = await submit({ ...payload, short_description: "Catalogue <test>" });
+  assert.equal(response.status, 200);
+  assert.equal(applications.length, 1);
+  assert.equal(applications[0].email, payload.email);
+  assert.deepEqual(applications[0].category_names, payload.category_names);
+  assert.ok(backup.includes(applications[0].reference));
+  assert.ok(backup.includes("Catalogue &lt;test&gt;"));
+  assert.match(backup, /لوحة بيلد/);
+  assert.doesNotMatch(backup, /ERPNext|Odoo|معطّل/);
 });

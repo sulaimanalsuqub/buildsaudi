@@ -1,8 +1,8 @@
-
 import { interfaceCopy } from "@/lib/dictionaries/interface";
 import Image from "next/image";
 import Link from "next/link";
-import { Instagram, Linkedin, Mail, MessageCircle, X as XIcon } from "lucide-react";
+import { LanguageSwitch } from "@/components/layout/language-switch";
+import { Instagram, Linkedin, Mail, MessageCircle, X as XIcon } from "@/components/layout/navigation-icons";
 
 const SUPPORT_EMAIL = "cs@build.sa";
 const SUPPORT_PHONE_DISPLAY = "0510190979";
@@ -40,6 +40,8 @@ export function SiteFooter({ isRtl = false }: SiteFooterProps) {
   const base = isRtl ? "/ar" : "";
   const year = new Date().getFullYear();
   const links = [
+    { href: base + "/about", label: isRtl ? "عن بيلد" : "About Build" },
+    { href: base + "/cookies-policy", label: isRtl ? "سياسة ملفات الارتباط" : "Cookie policy" },
     { href: `${base}/get-quote`, label: isRtl ? "اطلب عرض سعر" : "Request a quote" },
     { href: `${base}/track-request`, label: isRtl ? "تتبّع طلبك" : "Track request" },
     { href: `${base}/register`, label: isRtl ? "انضم كمورّد" : "Become a supplier" },
@@ -62,6 +64,7 @@ export function SiteFooter({ isRtl = false }: SiteFooterProps) {
         </div>
         <nav aria-label={isRtl ? "روابط الموقع" : "Site links"} className="footer-links">
           {links.map(({ href, label }) => <Link prefetch={false} key={href} href={href}>{label}</Link>)}
+          <LanguageSwitch isRtl={isRtl} fullLabel />
         </nav>
         <div className="footer-base">
           <p>{isRtl ? `© ${year} بيلد` : `© ${year} Build`}</p>

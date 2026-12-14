@@ -23,8 +23,7 @@ type EmailParams = Parameters<ReturnType<typeof getResend>["emails"]["send"]>[0]
 
 /**
  * مفتاح idempotency مشتقّ من محتوى الرسالة (المستقبِل + الموضوع + الجسم).
- * يجعل Resend يرفض أي إرسال مكرّر بنفس المحتوى خلال نافذته (~24 ساعة) — يحيّد ازدواجية إعادة المحاولة/الكرون
- * (dual-write: إرسال ثم فشل كتابة الحالة في Odoo → إعادة إرسال) على مستوى المزوّد دون أي حالة إضافية عندنا.
+ * يمنع تكرار الرسالة عند إعادة محاولات الإرسال.
  */
 function contentIdempotencyKey(params: EmailParams): string {
   const p = params as { to?: unknown; subject?: unknown; html?: unknown; text?: unknown };
@@ -234,8 +233,7 @@ export async function sendVendorRegistrationConfirmation(vendor: {
 }
 
 // ─────────────────────────────────────────────
-//  10b. نسخة احتياطية كاملة لتسجيل مورد — بينما ERPNext/Odoo معطّلان (مؤقت)
-//  مصدر الحقيقة الوحيد لبيانات التسجيل الكاملة طالما لا ERP حي يستقبلها.
+//  نسخة احتياطية لطلبات الانضمام إلى شبكة الموردين في lead-build.
 // ─────────────────────────────────────────────
 export async function sendVendorRegistrationBackupEmail(vendor: {
   reference: string;
@@ -250,6 +248,7 @@ export async function sendVendorRegistrationBackupEmail(vendor: {
   category_names: string[];
   other_category_suggestion?: string;
   brands: string[];
+  short_description?: string;
   website?: string;
   fileNames: string[];
 }) {
@@ -266,24 +265,23 @@ export async function sendVendorRegistrationBackupEmail(vendor: {
     infoRow("الفئات", esc(vendor.category_names.join("، "))) +
     (vendor.other_category_suggestion ? infoRow("فئة أخرى مقترحة", esc(vendor.other_category_suggestion)) : "") +
     (vendor.brands.length ? infoRow("العلامات التجارية", esc(vendor.brands.join(", ")), "ltr") : "") +
+    (vendor.short_description ? infoRow("نبذة عن المنشأة", esc(vendor.short_description)) : "") +
     (vendor.website ? infoRow("الموقع الإلكتروني", esc(vendor.website), "ltr") : "") +
     infoRow("الملفات المرفقة", vendor.fileNames.length ? esc(vendor.fileNames.join("، ")) : "بلا ملفات");
 
   return sendEmail({
     from: FROM,
     to: ADMIN_EMAIL,
-    subject: `[نسخة احتياطية — ERP معطّل] تسجيل مورد جديد — ${vendor.establishment_name}`,
+    subject: `طلب انضمام مورد | ${vendor.establishment_name} | ${vendor.reference}`,
     html: emailShell({
-      previewText: `نظام العمليات معطّل حالياً — هذا السجل الوحيد لطلب ${vendor.establishment_name}. راجعوه وأدخلوه يدوياً عند رجوع ERPNext/Odoo.`,
-      accentColor: "#ef4444",
-      badgeIcon: "⚠️",
-      badgeLabel: "نسخة احتياطية — يحتاج إدخال يدوي",
+      previewText: `نسخة احتياطية من طلب انضمام ${vendor.establishment_name}. راجعوا الطلب في لوحة بيلد.`,
+      badgeLabel: "تسجيل مورد",
       content: `
-        ${greeting("فريق Build", "ERPNext وOdoo معطّلان حالياً — هذا الطلب لم يُحفظ في أي نظام عمليات")}
+        ${greeting("فريق بيلد", "وصل طلب انضمام إلى شبكة المورّدين")}
         <p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.8;">
-          تم إنشاء جهة اتصال مبدئية في وافق فقط (اسم/بريد/جوال). كل البيانات أدناه موجودة هنا فقط —
-          احفظوها يدوياً في ERPNext أو Odoo فور رجوع أحدهما، ولو أرفق المورد ملفات اطلبوها منه مباشرة
-          (لم تُرفع، النظام معطّل).
+          راجعوا الطلب في <a href="${esc(BASE_URL)}/admin">لوحة بيلد</a> ضمن طلبات المورّدين.
+          إذا لم يظهر الطلب، استخدموا هذه النسخة للمتابعة مع الفريق.
+          تصل المرفقات بعد رفعها في رسائل منفصلة تحمل المرجع نفسه.
         </p>
         ${infoTable(rows)}
       `,
@@ -291,7 +289,7 @@ export async function sendVendorRegistrationBackupEmail(vendor: {
   });
 }
 
-/** مرفق منفرد لطلب تسجيل مورد — بديل مؤقت لرفعه بنظام العمليات (معطّل) */
+/** نسخة بريدية من كل مرفق، مرتبطة بطلب المورد عبر المرجع. */
 export async function sendVendorRegistrationFileBackupEmail(params: {
   reference: string;
   fileName: string;
@@ -301,17 +299,15 @@ export async function sendVendorRegistrationFileBackupEmail(params: {
   return sendEmail({
     from: FROM,
     to: ADMIN_EMAIL,
-    subject: `[مرفق مورد — نسخة احتياطية] ${params.reference} — ${params.fileName}`,
+    subject: `مرفق طلب مورد | ${params.reference} | ${params.fileName}`,
     html: emailShell({
-      previewText: `مرفق من طلب تسجيل مورد (مرجع ${params.reference}) — ERP معطّل، أرفقناه هنا مباشرة`,
-      accentColor: "#ef4444",
-      badgeIcon: "📎",
-      badgeLabel: "مرفق — نسخة احتياطية",
+      previewText: `مرفق طلب تسجيل مورد برقم ${params.reference}`,
+      badgeLabel: "مرفق تسجيل مورد",
       content: `
-        ${greeting("فريق Build", "مرفق من نموذج تسجيل مورد (نظام العمليات معطّل)")}
+        ${greeting("فريق بيلد", "نسخة احتياطية من مرفق طلب التسجيل")}
         <p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.8;">
-          هذا المرفق يخص طلب تسجيل مورد بالمرجع <strong dir="ltr">${esc(params.reference)}</strong> —
-          راجع البريد الاحتياطي الآخر بنفس المرجع لبيانات الطلب الكاملة.
+          هذا المرفق يخص طلب تسجيل مورد بالمرجع <strong dir="ltr">${esc(params.reference)}</strong>.
+          راجعوا رسالة التسجيل بالمرجع نفسه للاطّلاع على بيانات الطلب.
         </p>
       `,
     }),

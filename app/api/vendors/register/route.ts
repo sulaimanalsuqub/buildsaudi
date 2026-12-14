@@ -47,7 +47,7 @@ const registerSchema = z.object({
     .trim()
     .transform((v) => normalizeVendorPhone(v))
     .refine(isValidVendorPhone, { message: "أدخل رقم جوال صحيح" }),
-  // Names come from Odoo and are validated again on submission.
+  // Arabic names are the stable values shared by both languages.
   category_names: z.array(z.string().trim().min(1)).min(1, "اختر فئة واحدة على الأقل"),
   other_category_suggestion: z.string().trim().max(200).optional().or(z.literal("")),
   brands: z.array(z.string().trim().min(1)).refine((brands) => brands.every(isEnglishBrandName), "اكتب أسماء العلامات التجارية بالإنجليزي فقط").optional().default([]),
@@ -91,14 +91,7 @@ export async function POST(req: NextRequest) {
   const countryDisplay = resolveCountryDisplayName(vendor.country);
   const countryCode = resolveCountryCode(countryDisplay);
 
-  // ⚠️ مؤقت (2026-11-17): ERPNext (Frappe Cloud) معلّق وOdoo (buildsaudi.odoo.com) معطّلة
-  // كلياً — كلا الـERPs اللذين كانا يستقبلان هذا النموذج ميتان الآن (307/303 لصفحات حالة الخدمة،
-  // لا API حقيقي). بدل رفض كل تسجيل، نحفظ الطلب بمكانين لا يعتمدان على أي ERP: Contact مبدئي في
-  // وافق (best-effort) + بريد احتياطي كامل لفريق Build (مصدر الحقيقة الوحيد مؤقتاً). لا كشف تكرار
-  // ولا فئات تُحفظ آلياً بأي نظام — الفريق يُدخلها يدوياً عند رجوع ERPNext أو Odoo. الملفات (لو
-  // وُجدت) تُرسَل كمرفقات بريد منفصلة عبر uploadToken مؤقت (readTempVendorFilesToken).
-  // أعد ربط هذا بـregisterVendorInErpnext/registerVendor (lib/erpnext-vendor-registration.ts،
-  // lib/vendor-registration.ts) فور رجوع أحدهما.
+  // مرجع مشترك للنسخة البريدية وطلب lead-build ومرفقاته، ثابت عند إعادة المحاولة.
   const reference = createHash("sha256")
     .update(JSON.stringify([vendor.establishment_name.trim().toLowerCase(), countryCode || countryDisplay, vendor.email]))
     .digest("hex")
@@ -120,11 +113,12 @@ export async function POST(req: NextRequest) {
       category_names: vendor.category_names,
       other_category_suggestion: vendor.other_category_suggestion,
       brands: vendor.brands,
+      short_description: vendor.short_description,
       website: vendor.website,
       fileNames: vendor.files.map((f) => f.name),
     });
   } catch (error) {
-    // هذا البريد هو السجل الوحيد للطلب الآن — فشله يعني فشل التسجيل فعلياً، لازم يُعاد المحاولة.
+    // لا نؤكد التسجيل قبل حفظ نسخة منه في بريد الفريق.
     console.error("[vendors/register] backup email failed:", error instanceof Error ? error.message : error);
     return NextResponse.json({ error: "تعذر حفظ الطلب حالياً. حاول مرة أخرى بعد قليل." }, { status: 503 });
   }

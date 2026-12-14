@@ -8,7 +8,7 @@ export async function GET() {
     const categories = await listVendorCategories();
     return NextResponse.json({ ok: true, categories });
   } catch {
-    console.error("[reference/material-categories] Odoo catalog unavailable");
+    console.error("[reference/material-categories] category list unavailable");
     return NextResponse.json({ error: "تعذر جلب قائمة الفئات" }, { status: 503 });
   }
 }

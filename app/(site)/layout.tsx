@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Toaster } from "sonner";
+import { RouteNotifications } from "@/components/layout/route-notifications";
 
 import { siteConfig } from "@/lib/site";
 import { commonMetadata, localeAlternates } from "@/lib/metadata";
-import { fontVariables, siteFont } from "@/lib/fonts";
+import { fontVariables } from "@/lib/fonts";
 import { OrganizationSchema, WebsiteSchema } from "@/components/seo/schema-org";
 import { GoogleTag } from "@/components/analytics/google-tag";
 import { GtmNoscript, GtmScript } from "@/components/analytics/gtm";
@@ -12,6 +12,7 @@ import { ConditionalFooter } from "@/components/layout/conditional-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
 import "../globals.css";
+import "../styles/flow.css";
 
 export const metadata: Metadata = {
   ...commonMetadata,
@@ -47,14 +48,14 @@ export default function EnglishRootLayout({ children }: Readonly<{ children: Rea
         <OrganizationSchema />
         <WebsiteSchema />
       </head>
-      <body className={siteFont.className}>
+      <body>
         <GtmNoscript />
-        <Suspense fallback={<div className="fixed inset-x-0 top-0 h-[72px] bg-white" aria-hidden="true" />}>
+        <Suspense fallback={<div className="fixed inset-x-0 top-0 h-[72px] bg-[var(--pine)]" aria-hidden="true" />}>
           <SiteHeader />
         </Suspense>
         <div id="page-content" tabIndex={-1} className="pt-[72px]">{children}</div>
         <ConditionalFooter />
-        <Toaster position="top-center" richColors dir="ltr" />
+        <RouteNotifications dir="ltr" />
         <GtmScript />
       </body>
     </html>
