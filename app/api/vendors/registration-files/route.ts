@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
-import { isTempVendorFilesToken, readTempVendorFilesToken, uploadVendorRegistrationFile, validateVendorFileContent } from "@/lib/vendor-registration-files";
-import { isErpnextConfigured } from "@/lib/erpnext";
-import { uploadVendorRegistrationFileErpnext } from "@/lib/erpnext-vendor-files";
-import { ErpnextVendorError } from "@/lib/erpnext-vendor-registration";
+import { isTempVendorFilesToken, readTempVendorFilesToken, validateVendorFileContent } from "@/lib/vendor-registration-files";
 import { MAX_VENDOR_FILE_BYTES, validateVendorFileMetadata } from "@/lib/vendor-file-policy";
 import { VendorRegistrationError } from "@/lib/vendor-registration";
 import { sendVendorRegistrationFileBackupEmail } from "@/lib/email";
@@ -19,9 +16,9 @@ export async function POST(req: NextRequest) {
     const file = data.get("file");
     if (!(file instanceof File) || validateVendorFileMetadata(file)) return NextResponse.json({ error: "تحقق من نوع الملف واسمه وحجمه (3MB كحد أقصى)." }, { status: 400 });
     const token = String(data.get("token") || "");
-    // ⚠️ مؤقت (2026-11-17): ERPNext/Odoo معطّلان — رمز مؤقت يعني لا نظام عمليات يستقبل الملف،
-    // فنرسله كمرفق بريد احتياطي بدلاً من ذلك (انظر app/api/vendors/register/route.ts).
-    if (isTempVendorFilesToken(token)) {
+    // الملف يُرسل لـlead-build مع نسخة بريد احتياطية (انظر app/api/vendors/register/route.ts).
+    if (!isTempVendorFilesToken(token)) return NextResponse.json({ error: "انتهت صلاحية رفع الملفات. أعد إرسال النموذج لاستكمال الرفع." }, { status: 403 });
+    {
       const authorization = readTempVendorFilesToken(token);
       const buffer = Buffer.from(await file.arrayBuffer());
       const sha256 = createHash("sha256").update(buffer).digest("hex");
@@ -34,18 +31,12 @@ export async function POST(req: NextRequest) {
       );
       return NextResponse.json({ ok: true, documentId: `${authorization.reference}:${file.name}` });
     }
-    if (isErpnextConfigured()) {
-      const documentId = await uploadVendorRegistrationFileErpnext(token, file);
-      return NextResponse.json({ ok: true, documentId });
-    }
-    const documentId = await uploadVendorRegistrationFile(token, file);
-    return NextResponse.json({ ok: true, documentId });
   } catch (error) {
     const publicMsg =
-      error instanceof ErpnextVendorError || error instanceof VendorRegistrationError
+      error instanceof VendorRegistrationError
         ? error.publicMessage
         : "تعذر رفع الملف. طلب المورد محفوظ، ويمكنك إعادة محاولة الرفع.";
-    const status = error instanceof ErpnextVendorError || error instanceof VendorRegistrationError ? error.status : 503;
+    const status = error instanceof VendorRegistrationError ? error.status : 503;
     return NextResponse.json({ error: publicMsg }, { status });
   }
 }

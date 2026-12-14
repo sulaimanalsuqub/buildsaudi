@@ -87,8 +87,13 @@ export function readLeadBuildOnboardingToken(token: string): string | null {
 }
 
 export class LeadBuildError extends Error {
-  constructor(public status: number, public publicMessage: string) {
+  status: number;
+  publicMessage: string;
+  // Plain fields, not parameter properties: Node's strip-only TypeScript (npm test) rejects those.
+  constructor(status: number, publicMessage: string) {
     super(publicMessage);
+    this.status = status;
+    this.publicMessage = publicMessage;
   }
 }
 
@@ -124,4 +129,21 @@ export async function sendOnboardingDocumentToLeadBuild(reference: string, docum
     const data = (await res.json().catch(() => ({}))) as { error?: string };
     throw new LeadBuildError(res.status >= 500 ? 503 : res.status, data.error || "تعذر رفع المستند");
   }
+}
+
+export type LeadBuildRfqStatus = { trackingNumber: string; customerStatus: string; requestDate: string };
+
+/** Looks up an order's public stage by its lead-build RFQ number; null when lead-build doesn't know it. */
+export async function leadBuildRfqStatus(number: string): Promise<LeadBuildRfqStatus | null> {
+  const body = Buffer.from(JSON.stringify({ number }));
+  const res = await fetch(`${BASE_URL}/webhooks/rfq-status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...signedHeaders("rfq-status", body) },
+    body: new Uint8Array(body),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new LeadBuildError(503, "تعذر الوصول لبيانات الطلب حالياً");
+  const data = (await res.json()) as LeadBuildRfqStatus;
+  return { trackingNumber: data.trackingNumber, customerStatus: data.customerStatus, requestDate: data.requestDate };
 }

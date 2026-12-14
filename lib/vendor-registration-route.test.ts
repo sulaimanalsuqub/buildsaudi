@@ -1,7 +1,6 @@
 import test, { beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
-import { resetSharedStoreForTests } from "./shared-store.ts";
 
 // Resolve the app's existing TS aliases for Node's native test runner.
 registerHooks({ resolve(specifier, context, nextResolve) {
@@ -21,14 +20,12 @@ const payload = {
   preferred_language: "ar", privacy_accepted: true, terms_accepted: true, turnstile_token: "test-token",
 };
 beforeEach(() => {
-  resetSharedStoreForTests(); writes = 0; captchaValid = true; mailFails = false;
+  writes = 0; captchaValid = true; mailFails = false;
   process.env.RESEND_API_KEY = "re_test";
   process.env.ADMIN_EMAIL = "intake@example.test";
   process.env.UPLOAD_TOKEN_SECRET = "test-signing-key";
   delete process.env.WAFEQ_API_KEY;
   process.env.TURNSTILE_SECRET_KEY = "test-captcha-secret";
-  delete process.env.BUILD_OPT_BASE_URL; delete process.env.PUBLIC_INTAKE_SERVICE_SECRET;
-  delete process.env.UPSTASH_REDIS_REST_URL; delete process.env.UPSTASH_REDIS_REST_TOKEN;
   globalThis.fetch = async (url, init) => {
     const target = new URL(String(url));
     if (target.hostname === "challenges.cloudflare.com") return Response.json({ success: captchaValid });
@@ -87,7 +84,7 @@ test("public route reports intake email failure without claiming success or expo
   const body = await response.json(); assert.equal(body.ok, undefined);
   assert.ok(!JSON.stringify(body).includes("private diagnostic")); assert.equal(writes, 0);
 });
-test("public categories endpoint serves the 8 static trade categories (no Odoo/Build-OPT)", async () => {
+test("public categories endpoint serves the 8 static trade categories ", async () => {
   const { GET } = await import("../app/api/reference/material-categories/route.ts");
   const response = await GET(); assert.equal(response.status, 200);
   const body = await response.json();

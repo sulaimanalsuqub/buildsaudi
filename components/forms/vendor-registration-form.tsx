@@ -33,12 +33,6 @@ type VendorRegistrationFormProps = {
 
 /** Master Data — تُقرأ من Odoo وقت التحميل، لا تُكتب أو تُنشأ من الموقع إطلاقاً */
 type MaterialCategory = { id: string; nameAr: string; nameEn: string };
-type VendorCommercialOptions = {
-  currencies: { id: number; name: string; symbol: string }[];
-  paymentTerms: { id: number; name: string }[];
-  paymentMethods: { id: number; name: string }[];
-  incoterms: { id: number; code: string; name: string }[];
-};
 
 const formSchema = z.object({
   country: z.string().min(1, "required"),
@@ -52,11 +46,6 @@ const formSchema = z.object({
   otherCategorySuggestion: z.string().optional(),
   brands: z.array(z.string()).refine((values) => values.every(isEnglishBrandName), "invalidEnglishBrand").optional(),
   website: z.string().optional(),
-  supplierCurrencyId: z.string().optional(),
-  supplierPaymentTermId: z.string().optional(),
-  supplierPaymentMethodLineId: z.string().optional(),
-  purchaseIncotermId: z.string().optional(),
-  purchaseIncotermLocation: z.string().max(200).optional(),
   privacyAccepted: z.literal(true, { message: "required" }),
 });
 
@@ -74,11 +63,6 @@ const defaultValues: FormValues = {
   otherCategorySuggestion: "",
   brands: [],
   website: "",
-  supplierCurrencyId: "",
-  supplierPaymentTermId: "",
-  supplierPaymentMethodLineId: "",
-  purchaseIncotermId: "",
-  purchaseIncotermLocation: "",
   privacyAccepted: false as unknown as true,
 };
 
@@ -137,8 +121,6 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
   const [categoriesFailed, setCategoriesFailed] = useState(false);
   const [showOther, setShowOther] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
-  const [commercialOptions, setCommercialOptions] = useState<VendorCommercialOptions | null>(null);
-  const [commercialOptionsFailed, setCommercialOptionsFailed] = useState(false);
 
   // ربط الرد من ويدجت Turnstile بحالة الفورم عبر callback عام (النمط المتوافق مع سكربت Cloudflare)
   useEffect(() => {
@@ -172,19 +154,6 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
   const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues, mode: "onBlur" });
   const values = useWatch({ control: form.control, compute: fields => fields });
   const isSaudi = isSaudiSupplierCountry(values.country);
-  useEffect(() => {
-    if (isSaudi) return;
-    let cancelled = false;
-    setCommercialOptionsFailed(false);
-    fetch(`/api/reference/vendor-commercial-options?lang=${isRtl ? "ar" : "en"}`)
-      .then((res) => res.json())
-      .then((body) => {
-        if (!cancelled && body?.ok) setCommercialOptions(body as VendorCommercialOptions);
-        else if (!cancelled) setCommercialOptionsFailed(true);
-      })
-      .catch(() => { if (!cancelled) setCommercialOptionsFailed(true); });
-    return () => { cancelled = true; };
-  }, [isSaudi, isRtl]);
   const onSubmit = form.handleSubmit(async (data) => {
     if (!uploadToken && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !turnstileToken) {
       setSubmitError(interfaceCopy(isRtl, "vendor_registration_form_039"));
@@ -218,11 +187,6 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
           brands: data.brands ?? [],
           website: data.website?.trim() || undefined,
           files: manifest,
-          supplier_currency_id: !isSaudi && data.supplierCurrencyId ? Number(data.supplierCurrencyId) : undefined,
-          supplier_payment_term_id: !isSaudi && data.supplierPaymentTermId ? Number(data.supplierPaymentTermId) : undefined,
-          supplier_payment_method_line_id: !isSaudi && data.supplierPaymentMethodLineId ? Number(data.supplierPaymentMethodLineId) : undefined,
-          purchase_incoterm_id: !isSaudi && data.purchaseIncotermId ? Number(data.purchaseIncotermId) : undefined,
-          purchase_incoterm_location: !isSaudi ? data.purchaseIncotermLocation?.trim() || undefined : undefined,
           preferred_language: isRtl ? "ar" : "en",
           submission_id: submissionId,
           privacy_accepted: data.privacyAccepted,
@@ -384,55 +348,6 @@ export function VendorRegistrationForm({ isRtl = false }: VendorRegistrationForm
                 <VendorErrorText text={form.formState.errors.businessType?.message} isRtl={isRtl} />
               </VendorField>
 
-              {!isSaudi && (
-                <section className="space-y-5 rounded-2xl border border-brand-dark/10 bg-brand-light/40 p-5" aria-label={interfaceCopy(isRtl, "vendor_registration_form_047")}>
-                  <div>
-                    <p className="text-base font-bold text-brand-dark">{interfaceCopy(isRtl, "vendor_registration_form_048")}</p>
-                    <p className="mt-1 text-sm leading-6 text-brand-dark/70">{interfaceCopy(isRtl, "vendor_registration_form_049")}</p>
-                  </div>
-                  {commercialOptionsFailed ? (
-                    <p className="text-sm text-red-600">{interfaceCopy(isRtl, "vendor_registration_form_050")}</p>
-                  ) : !commercialOptions ? (
-                    <p className="text-sm text-brand-dark/70">{interfaceCopy(isRtl, "vendor_registration_form_051")}</p>
-                  ) : !commercialOptions.currencies.length && !commercialOptions.paymentTerms.length && !commercialOptions.paymentMethods.length && !commercialOptions.incoterms.length ? (
-                    <p className="text-sm text-secondary">{isRtl ? "الخيارات التجارية غير متاحة حاليًا. يمكنك متابعة التسجيل وتوضيح الشروط للفريق أثناء المراجعة." : "Commercial options are currently unavailable. Continue your application and discuss these terms with the team during review."}</p>
-                  ) : (
-                    <>
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        <VendorField label={t.labels.supplierCurrency}>
-                          <select aria-label={t.labels.supplierCurrency} {...form.register("supplierCurrencyId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
-                            <option value="">{interfaceCopy(isRtl, "vendor_registration_form_052")}</option>
-                            {commercialOptions.currencies.map((currency) => <option key={currency.id} value={currency.id}>{currency.name} ({currency.symbol})</option>)}
-                          </select>
-                        </VendorField>
-                        <VendorField label={t.labels.paymentTerms}>
-                          <select aria-label={t.labels.paymentTerms} {...form.register("supplierPaymentTermId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
-                            <option value="">{interfaceCopy(isRtl, "vendor_registration_form_053")}</option>
-                            {commercialOptions.paymentTerms.map((term) => <option key={term.id} value={term.id}>{term.name}</option>)}
-                          </select>
-                        </VendorField>
-                      </div>
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        <VendorField label={t.labels.paymentMethod}>
-                          <select aria-label={t.labels.paymentMethod} {...form.register("supplierPaymentMethodLineId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
-                            <option value="">{interfaceCopy(isRtl, "vendor_registration_form_054")}</option>
-                            {commercialOptions.paymentMethods.map((method) => <option key={method.id} value={method.id}>{method.name}</option>)}
-                          </select>
-                        </VendorField>
-                        <VendorField label={t.labels.incoterm}>
-                          <select aria-label={t.labels.incoterm} {...form.register("purchaseIncotermId")} className="h-14 w-full rounded-2xl border border-brand-dark/15 bg-white px-4 text-base outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20">
-                            <option value="">{interfaceCopy(isRtl, "vendor_registration_form_055")}</option>
-                            {commercialOptions.incoterms.map((incoterm) => <option key={incoterm.id} value={incoterm.id}>{incoterm.code} — {incoterm.name}</option>)}
-                          </select>
-                        </VendorField>
-                      </div>
-                      <VendorField label={t.labels.incotermLocation}>
-                        <Input aria-label={t.labels.incotermLocation} {...form.register("purchaseIncotermLocation")} className="h-14 rounded-2xl text-base" placeholder={interfaceCopy(isRtl, "vendor_registration_form_056")} />
-                      </VendorField>
-                    </>
-                  )}
-                </section>
-              )}
 
               <VendorField label={t.labels.categories}>
                 {categoriesFailed ? (

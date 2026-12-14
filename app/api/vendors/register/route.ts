@@ -58,11 +58,6 @@ const registerSchema = z.object({
   privacy_accepted: z.literal(true, { message: "يجب الموافقة على سياسة الخصوصية" }),
   terms_accepted: z.literal(true, { message: "يجب الموافقة على شروط التسجيل" }),
   turnstile_token: z.string().min(1, "يرجى إثبات أنك لست برنامجاً آلياً"),
-  supplier_currency_id: z.number().int().positive().optional(),
-  supplier_payment_term_id: z.number().int().positive().optional(),
-  supplier_payment_method_line_id: z.number().int().positive().optional(),
-  purchase_incoterm_id: z.number().int().positive().optional(),
-  purchase_incoterm_location: z.string().trim().max(200).optional().or(z.literal("")),
 });
 
 /** مزامنة best-effort لمورد جديد كـContact في وافق — لا تُفشّل التسجيل */

@@ -117,8 +117,8 @@ const copy = {
     "ar": "الرقم المرجعي"
   },
   "track_request_content_010": {
-    "en": "e.g. MAT-MR-2026-00001",
-    "ar": "مثال: MAT-MR-2026-00001"
+    "en": "e.g. RFQ-2026-0001",
+    "ar": "مثال: RFQ-2026-0001"
   },
   "track_request_content_011": {
     "en": "Track request",

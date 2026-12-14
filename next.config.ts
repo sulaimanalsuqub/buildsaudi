@@ -25,13 +25,6 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // pdf-parse contains native/CJS dependencies and is loaded only on server routes.
-  serverExternalPackages: ["pdf-parse"],
-  // pdfjs-dist (تبعية pdf-parse) تستدعي @napi-rs/canvas ديناميكياً (require داخل try/catch) — تعقّب Vercel التلقائي (@vercel/nft)
-  // لا يكتشف هذا النمط الديناميكي فيُسقط الملف الثنائي من الحزمة المنشورة → "Cannot find module '@napi-rs/canvas'" وقت التشغيل
-  outputFileTracingIncludes: {
-    "/api/quotes/register": ["./node_modules/@napi-rs/canvas*/**/*"],
-  },
   async redirects() {
     return [
       { source: "/carriers/:path*", destination: "/", permanent: true },
