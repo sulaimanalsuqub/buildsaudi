@@ -283,7 +283,7 @@ export function HomeContent({ isRtl = false }: { isRtl?: boolean }) {
             <h2 id="close-title" className="ds-h1">{t.ctaTitle}</h2>
             <p className="ds-body-lg ds-muted">{t.ctaBody}</p>
             <div className="ds-actions">
-              <a className="ds-btn ds-btn--primary" href={`https://wa.me/966510190979?text=${encodeURIComponent(t.ctaMessage)}`} target="_blank" rel="noopener noreferrer">
+              <a className="ds-btn ds-btn--primary" href={quoteWhatsAppUrl(isRtl)} target="_blank" rel="noopener noreferrer">
                 <span>{t.ctaAction}</span><IconChat size={20} />
               </a>
               <a className="ds-btn ds-btn--secondary" href={quoteHref} {...ext}><span>{t.quote}</span></a>

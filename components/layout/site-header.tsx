@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MegaMenu } from "@/components/marketing/mega-menu";
+import { quoteWhatsAppUrl } from "@/lib/quote-whatsapp";
 import { getMarketing } from "@/lib/dictionaries/marketing";
 import { LanguageSwitch } from "@/components/layout/language-switch";
 
@@ -64,7 +65,7 @@ export function SiteHeader({ isRtl = false }: { isRtl?: boolean }) {
           {pathname.endsWith("/get-quote") && (
             <a
               className="header-desktop"
-              href={`https://wa.me/966510190979?text=${encodeURIComponent(t.waMessage)}`}
+              href={quoteWhatsAppUrl(isRtl)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t.whatsapp}

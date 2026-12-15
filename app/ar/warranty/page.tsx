@@ -1,4 +1,5 @@
 import { LegalPageContent, H2, P, Ol, Ul } from "@/components/sections/legal-page-content";
+import { quoteWhatsAppUrl } from "@/lib/quote-whatsapp";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -62,7 +63,7 @@ export default function ArabicWarrantyPage() {
       <P>بعد استلام الطلب، يتم تحديد جهة الضمان المختصة وإبلاغ العميل بالإجراء المناسب.</P>
 
       <div className="flex flex-wrap items-center gap-5">
-        <a className="build-button" href={`https://wa.me/966510190979?text=${encodeURIComponent("مرحبا 👋")}`}>تواصل مع فريق الضمان عبر واتساب</a>
+        <a className="build-button" href={quoteWhatsAppUrl(true)}>تواصل مع فريق الضمان عبر واتساب</a>
         <a className="underline underline-offset-4" href="mailto:cs@build.sa"><bdi>cs@build.sa</bdi></a>
       </div>
       <H2>كيف يتابع بيلد طلبك؟</H2>

@@ -1,3 +1,4 @@
+import { buildPhone, buildWhatsApp } from "@/lib/quote-whatsapp";
 import { interfaceCopy } from "@/lib/dictionaries/interface";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,8 +6,6 @@ import { LanguageSwitch } from "@/components/layout/language-switch";
 import { Instagram, Linkedin, Mail, MessageCircle, X as XIcon } from "@/components/layout/navigation-icons";
 
 const SUPPORT_EMAIL = "cs@build.sa";
-const SUPPORT_PHONE_DISPLAY = "0510190979";
-const SUPPORT_WHATSAPP_HREF = "https://wa.me/966510190979";
 
 const SOCIAL_LINKS = [
   { href: "https://www.linkedin.com/company/buildsaudi", label: "LinkedIn", Icon: Linkedin },
@@ -58,7 +57,7 @@ export function SiteFooter({ isRtl = false }: SiteFooterProps) {
             <Image src={isRtl ? "/brand/logo-ar.svg" : "/brand/logo-en.svg"} alt={interfaceCopy(isRtl, "site_footer_010")} width={180} height={80} />
           </Link>
           <div className="footer-contact">
-            <a href={SUPPORT_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" /><bdi>{SUPPORT_PHONE_DISPLAY}</bdi></a>
+            <a href={buildWhatsApp} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" /><bdi>{buildPhone}</bdi></a>
             <a href={`mailto:${SUPPORT_EMAIL}`}><Mail size={18} aria-hidden="true" /><bdi>{SUPPORT_EMAIL}</bdi></a>
           </div>
         </div>

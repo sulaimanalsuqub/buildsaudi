@@ -30,7 +30,7 @@ for (const ar of [true, false]) {
 
   test(`${locale}: quote links send only the approved greeting to the WhatsApp bot`, () => {
     const url = new URL(quoteWhatsAppUrl(ar));
-    assert.equal(url.origin + url.pathname, "https://wa.me/966510190979");
+    assert.equal(url.origin + url.pathname, "https://wa.me/966553771777");
     assert.deepEqual(
       [...url.searchParams],
       [["text", ar ? "مرحبا 👋" : "Hello 👋"]],
