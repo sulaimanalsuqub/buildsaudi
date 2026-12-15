@@ -1,3 +1,5 @@
+import { buildPhone } from "../quote-whatsapp.ts";
+
 /** Existing interface copy, extracted without changing form behavior. Keys retain source origin. */
 const copy = {
   "site_footer_001": {
@@ -313,8 +315,8 @@ const copy = {
     "ar": "جاري تحميل الفئات…"
   },
   "vendor_registration_form_035": {
-    "en": "Registration is temporarily down for maintenance. WhatsApp us at +966539927827 and we'll register you manually.",
-    "ar": "التسجيل متوقف مؤقتًا للصيانة. راسلونا على واتساب 966539927827+ وسنسجّلكم يدويًا."
+    "en": `Registration is temporarily down for maintenance. WhatsApp us at ${buildPhone} and we'll register you manually.`,
+    "ar": `التسجيل متوقف مؤقتًا للصيانة. راسلونا على واتساب ${buildPhone} وسنسجّلكم يدويًا.`
   },
   "vendor_registration_form_036": {
     "en": "I agree to the Privacy Policy",
@@ -341,8 +343,8 @@ const copy = {
     "ar": "حدث خطأ."
   },
   "vendor_registration_form_043": {
-    "en": "— WhatsApp us at +966539927827 and we'll register you manually.",
-    "ar": "— راسلونا على واتساب 966539927827+ وسنسجّلكم يدويًا."
+    "en": `— WhatsApp us at ${buildPhone} and we'll register you manually.`,
+    "ar": `— راسلونا على واتساب ${buildPhone} وسنسجّلكم يدويًا.`
   },
   "vendor_registration_form_044": {
     "en": "Back to Home",
